@@ -72,9 +72,9 @@ internal final class _Analyzer {
     internal func takeSemanticFunctions() -> [SemanticFunction] { [] }
     
     @inlinable
-    internal func _insertExternalName(_ name: Identifier) throws(SemanticAnalysisError) {
+    internal func _insertExternalName(_ name: Identifier, at location: SourceLocation?) throws(SemanticAnalysisError) {
         guard !_externalNames.contains(name) else {
-            throw .invalidRedeclaration(of: name)
+            throw .invalidRedeclaration(of: name, at: location)
         }
         _externalNames.insert(name)
     }

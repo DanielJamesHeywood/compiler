@@ -1,29 +1,58 @@
+import SystemPackage
+
 import Tokens
 
-public enum SemanticAnalysisError: Hashable, Error {
-    case invalidRedeclaration(of: Identifier)
+public struct SemanticAnalysisError: Hashable, Error {
+    
+    public enum Kind: Hashable, Sendable {
+        case invalidRedeclaration(of: Identifier)
+        case topLevelInitializer
+    }
+    
+    public let kind: Kind
+    
+    public let location: SourceLocation?
+    
+    @inlinable
+    internal init(_kind: Kind, at location: SourceLocation?) {
+        self.kind = _kind
+        self.location = location
+    }
+    
+    @inlinable
+    public static func invalidRedeclaration(
+        of name: Identifier,
+        at location: SourceLocation?
+    ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .invalidRedeclaration(of: name), at: location) }
+    
+    @inlinable
+    public static func topLevelInitializer(
+        at location: SourceLocation?
+    ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .topLevelInitializer, at: location) }
 }
 
 extension SemanticAnalysisError: CustomStringConvertible {
     
     @inlinable
     public var description: String {
-        switch self {
+        let kindDescription = switch kind {
         case let .invalidRedeclaration(of: name):
             "Invalid redeclaration of '\(name)'"
+        case .topLevelInitializer:
+            "Top-level initializer"
         }
+        return if let location {
+            "\(kindDescription) at line \(location.line), column \(location.column) in \(location.path)"
+        } else { kindDescription }
     }
 }
-
 
 extension SemanticAnalysisError: CustomDebugStringConvertible {
     
     @inlinable
     public var debugDescription: String {
-        let caseDescription = switch self {
-        case .invalidRedeclaration:
-            "invalidRedeclaration"
-        }
-        return "SemanticAnalysis.SemanticAnalysisError.\(caseDescription)"
+        let kindDescription = String(reflecting: kind)
+        let locationDescription = String(reflecting: location)
+        return "SemanticAnalysis.SemanticAnalysisError(kind: \(kindDescription), location: \(locationDescription))"
     }
 }

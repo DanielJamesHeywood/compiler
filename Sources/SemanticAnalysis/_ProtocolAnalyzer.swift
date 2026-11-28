@@ -57,7 +57,7 @@ internal final class _ProtocolAnalyzer {
                     fatalError()
                 }
                 guard !_hasUnlabeledDeclaration(named: name) else {
-                    throw .invalidRedeclaration(of: name)
+                    throw .invalidRedeclaration(of: name, at: member.location)
                 }
                 _propertyAnalyzersForNames[name] = _PropertyAnalyzer(for: member, in: _moduleAnalyzer)
             case .initializer:
@@ -69,7 +69,7 @@ internal final class _ProtocolAnalyzer {
                 _functionAnalyzers.append(_FunctionAnalyzer(for: member, in: _moduleAnalyzer))
                 if parameters.isEmpty {
                     guard !_hasConstantOrVariable(named: name) else {
-                        throw .invalidRedeclaration(of: name)
+                        throw .invalidRedeclaration(of: name, at: member.location)
                     }
                     _unlabeledFunctionNames.insert(name)
                 }

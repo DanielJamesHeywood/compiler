@@ -61,7 +61,7 @@ internal final class _StructureAnalyzer {
             switch member.kind {
             case let .protocol(name, _, _):
                 guard !_hasDeclaration(named: name) else {
-                    throw .invalidRedeclaration(of: name)
+                    throw .invalidRedeclaration(of: name, at: member.location)
                 }
                 let protocolAnalyzer = _ProtocolAnalyzer(for: member, in: _moduleAnalyzer)
                 _protocolAnalyzersForNames[name] = protocolAnalyzer
@@ -71,7 +71,7 @@ internal final class _StructureAnalyzer {
                     fatalError()
                 }
                 guard !_hasDeclaration(named: name) else {
-                    throw .invalidRedeclaration(of: name)
+                    throw .invalidRedeclaration(of: name, at: member.location)
                 }
                 let structureAnalyzer = _StructureAnalyzer(for: member, in: _moduleAnalyzer)
                 _structureAnalyzersForNames[name] = structureAnalyzer
@@ -81,7 +81,7 @@ internal final class _StructureAnalyzer {
                     fatalError()
                 }
                 guard !_hasUnlabeledDeclaration(named: name) else {
-                    throw .invalidRedeclaration(of: name)
+                    throw .invalidRedeclaration(of: name, at: member.location)
                 }
                 _propertyAnalyzersForNames[name] = _PropertyAnalyzer(for: member, in: _moduleAnalyzer)
             case .initializer:
@@ -91,13 +91,13 @@ internal final class _StructureAnalyzer {
                     fatalError()
                 }
                 guard !_hasTypeDeclaration(named: name) else {
-                    throw .invalidRedeclaration(of: name)
+                    throw .invalidRedeclaration(of: name, at: member.location)
                 }
                 _functionAnalyzers.append(_FunctionAnalyzer(for: member, in: _moduleAnalyzer))
                 _functionNames.insert(name)
                 if parameters.isEmpty {
                     guard !_hasConstantOrVariable(named: name) else {
-                        throw .invalidRedeclaration(of: name)
+                        throw .invalidRedeclaration(of: name, at: member.location)
                     }
                     _unlabeledFunctionNames.insert(name)
                 }
