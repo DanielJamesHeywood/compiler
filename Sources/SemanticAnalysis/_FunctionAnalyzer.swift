@@ -18,7 +18,7 @@ internal final class _FunctionAnalyzer {
         for syntacticFunction: SyntacticDeclaration,
         in container: _Container
     ) throws(SemanticAnalysisError) {
-        guard case let .function(_, isExternal, _, _, _) = syntacticFunction.kind else {
+        guard case let .function(_, isExternal, _, _, body) = syntacticFunction.kind else {
             preconditionFailure("The declaration is not a function declaration")
         }
         if let syntacticContainer = container._syntacticDeclaration {

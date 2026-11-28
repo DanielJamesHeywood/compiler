@@ -18,7 +18,7 @@ internal final class _ConstantAnalyzer {
         for syntacticConstant: SyntacticDeclaration,
         in container: _Container
     ) throws(SemanticAnalysisError) {
-        guard case let .constant(_, isExternal, _, _) = syntacticConstant.kind else {
+        guard case let .constant(name, isExternal, _, initialValue) = syntacticConstant.kind else {
             preconditionFailure("The declaration is not a constant")
         }
         if let syntacticContainer = container._syntacticDeclaration {
@@ -35,6 +35,8 @@ internal final class _ConstantAnalyzer {
                     preconditionFailure("The constant is not declared in a protocol or structure")
                 }
             }
+        } else if !isExternal, initialValue == nil {
+            throw .nonExternalConstantWithNoInitialValue(named: name, at: syntacticConstant.location)
         }
         self._syntacticConstant = syntacticConstant
         self._container = container

@@ -18,7 +18,7 @@ internal final class _InitializerAnalyzer {
         for syntacticInitializer: SyntacticDeclaration,
         in container: _Container
     ) throws(SemanticAnalysisError) {
-        guard case .initializer = syntacticInitializer.kind else {
+        guard case let .initializer(_, body) = syntacticInitializer.kind else {
             preconditionFailure("The declaration is not an initializer declaration")
         }
         guard let syntacticContainer = container._syntacticDeclaration else {

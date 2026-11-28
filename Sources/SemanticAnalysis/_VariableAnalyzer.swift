@@ -18,7 +18,7 @@ internal final class _VariableAnalyzer {
         for syntacticVariable: SyntacticDeclaration,
         in container: _Container
     ) throws(SemanticAnalysisError) {
-        guard case let .variable(_, isExternal, _, _) = syntacticVariable.kind else {
+        guard case let .variable(name, isExternal, _, initialValue) = syntacticVariable.kind else {
             preconditionFailure("The declaration is not a variable")
         }
         if let syntacticContainer = container._syntacticDeclaration {
@@ -35,6 +35,8 @@ internal final class _VariableAnalyzer {
                     preconditionFailure("The variable is not declared in a protocol or structure")
                 }
             }
+        } else if !isExternal, initialValue == nil {
+            throw .nonExternalVariableWithNoInitialValue(named: name, at: syntacticVariable.location)
         }
         self._syntacticVariable = syntacticVariable
         self._container = container

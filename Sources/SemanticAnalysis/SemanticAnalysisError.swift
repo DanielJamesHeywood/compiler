@@ -11,6 +11,8 @@ public struct SemanticAnalysisError: Hashable, Error {
         case externalMemberDeclaration
         case publicMemberDeclaredInPrivateProtocol
         case publicMemberDeclaredInPrivateStructure
+        case nonExternalConstantWithNoInitialValue(named: Identifier)
+        case nonExternalVariableWithNoInitialValue(named: Identifier)
     }
     
     public let kind: Kind
@@ -27,32 +29,60 @@ public struct SemanticAnalysisError: Hashable, Error {
     public static func invalidRedeclaration(
         of name: Identifier,
         at location: SourceLocation?
-    ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .invalidRedeclaration(of: name), at: location) }
+    ) -> SemanticAnalysisError {
+        SemanticAnalysisError(_kind: .invalidRedeclaration(of: name), at: location)
+    }
     
     @inlinable
     public static func topLevelInitializer(
         at location: SourceLocation?
-    ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .topLevelInitializer, at: location) }
+    ) -> SemanticAnalysisError {
+        SemanticAnalysisError(_kind: .topLevelInitializer, at: location)
+    }
     
     @inlinable
     public static func typeDeclaredInProtocol(
         at location: SourceLocation?
-    ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .typeDeclaredInProtocol, at: location) }
+    ) -> SemanticAnalysisError {
+        SemanticAnalysisError(_kind: .typeDeclaredInProtocol, at: location)
+    }
     
     @inlinable
     public static func externalMemberDeclaration(
         at location: SourceLocation?
-    ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .externalMemberDeclaration, at: location) }
+    ) -> SemanticAnalysisError {
+        SemanticAnalysisError(_kind: .externalMemberDeclaration, at: location)
+    }
     
     @inlinable
     public static func publicMemberDeclaredInPrivateProtocol(
         at location: SourceLocation?
-    ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .publicMemberDeclaredInPrivateProtocol, at: location) }
+    ) -> SemanticAnalysisError {
+        SemanticAnalysisError(_kind: .publicMemberDeclaredInPrivateProtocol, at: location)
+    }
     
     @inlinable
     public static func publicMemberDeclaredInPrivateStructure(
         at location: SourceLocation?
-    ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .publicMemberDeclaredInPrivateStructure, at: location) }
+    ) -> SemanticAnalysisError {
+        SemanticAnalysisError(_kind: .publicMemberDeclaredInPrivateStructure, at: location)
+    }
+    
+    @inlinable
+    public static func nonExternalConstantWithNoInitialValue(
+        named name: Identifier,
+        at location: SourceLocation?
+    ) -> SemanticAnalysisError {
+        SemanticAnalysisError(_kind: .nonExternalConstantWithNoInitialValue(named: name), at: location)
+    }
+    
+    @inlinable
+    public static func nonExternalVariableWithNoInitialValue(
+        named name: Identifier,
+        at location: SourceLocation?
+    ) -> SemanticAnalysisError {
+        SemanticAnalysisError(_kind: .nonExternalVariableWithNoInitialValue(named: name), at: location)
+    }
 }
 
 extension SemanticAnalysisError: CustomStringConvertible {
@@ -72,6 +102,10 @@ extension SemanticAnalysisError: CustomStringConvertible {
             "Public member declared in private protocol"
         case .publicMemberDeclaredInPrivateStructure:
             "Public member declared in private structure"
+        case let .nonExternalConstantWithNoInitialValue(named: name):
+            "Non-external variable '\(name)' with no initial value"
+        case let .nonExternalVariableWithNoInitialValue(named: name):
+            "Non-external variable '\(name)' with no initial value"
         }
         return if let location {
             "\(kindDescription) at line \(location.line), column \(location.column) in \(location.path)"
