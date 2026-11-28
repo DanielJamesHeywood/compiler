@@ -21,6 +21,21 @@ internal final class _ConstantAnalyzer {
         guard case let .constant(_, isExternal, _, _) = syntacticConstant.kind else {
             preconditionFailure("The declaration is not a constant")
         }
+        if let syntacticContainer = container._syntacticDeclaration {
+            guard !isExternal else {
+                throw .externalMemberDeclaration(at: syntacticConstant.location)
+            }
+            if syntacticContainer.accessLevel == .private, syntacticConstant.accessLevel == .public {
+                throw switch syntacticContainer.kind {
+                case .protocol:
+                    .publicMemberDeclaredInPrivateProtocol(at: syntacticConstant.location)
+                case .structure:
+                    .publicMemberDeclaredInPrivateStructure(at: syntacticConstant.location)
+                default:
+                    preconditionFailure("The constant is not declared in a protocol or structure")
+                }
+            }
+        }
         self._syntacticConstant = syntacticConstant
         self._container = container
     }

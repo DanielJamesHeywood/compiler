@@ -21,6 +21,21 @@ internal final class _VariableAnalyzer {
         guard case let .variable(_, isExternal, _, _) = syntacticVariable.kind else {
             preconditionFailure("The declaration is not a variable")
         }
+        if let syntacticContainer = container._syntacticDeclaration {
+            guard !isExternal else {
+                throw .externalMemberDeclaration(at: syntacticVariable.location)
+            }
+            if syntacticContainer.accessLevel == .private, syntacticVariable.accessLevel == .public {
+                throw switch syntacticContainer.kind {
+                case .protocol:
+                    .publicMemberDeclaredInPrivateProtocol(at: syntacticVariable.location)
+                case .structure:
+                    .publicMemberDeclaredInPrivateStructure(at: syntacticVariable.location)
+                default:
+                    preconditionFailure("The variable is not declared in a protocol or structure")
+                }
+            }
+        }
         self._syntacticVariable = syntacticVariable
         self._container = container
     }

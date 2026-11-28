@@ -21,6 +21,21 @@ internal final class _FunctionAnalyzer {
         guard case let .function(_, isExternal, _, _, _) = syntacticFunction.kind else {
             preconditionFailure("The declaration is not a function declaration")
         }
+        if let syntacticContainer = container._syntacticDeclaration {
+            guard !isExternal else {
+                throw .externalMemberDeclaration(at: syntacticFunction.location)
+            }
+            if syntacticContainer.accessLevel == .private, syntacticFunction.accessLevel == .public {
+                throw switch syntacticContainer.kind {
+                case .protocol:
+                    .publicMemberDeclaredInPrivateProtocol(at: syntacticFunction.location)
+                case .structure:
+                    .publicMemberDeclaredInPrivateStructure(at: syntacticFunction.location)
+                default:
+                    preconditionFailure("The function is not declared in a protocol or structure")
+                }
+            }
+        }
         self._syntacticFunction = syntacticFunction
         self._container = container
     }

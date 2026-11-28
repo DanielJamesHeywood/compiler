@@ -21,6 +21,19 @@ internal final class _InitializerAnalyzer {
         guard case .initializer = syntacticInitializer.kind else {
             preconditionFailure("The declaration is not an initializer declaration")
         }
+        guard let syntacticContainer = container._syntacticDeclaration else {
+            preconditionFailure("The initializer is declared in a module")
+        }
+        if syntacticContainer.accessLevel == .private, syntacticInitializer.accessLevel == .public {
+            throw switch syntacticContainer.kind {
+            case .protocol:
+                .publicMemberDeclaredInPrivateProtocol(at: syntacticInitializer.location)
+            case .structure:
+                .publicMemberDeclaredInPrivateStructure(at: syntacticInitializer.location)
+            default:
+                preconditionFailure("The initializer is not declared in a protocol or structure")
+            }
+        }
         self._syntacticInitializer = syntacticInitializer
         self._container = container
     }
