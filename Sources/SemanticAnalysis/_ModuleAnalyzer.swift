@@ -53,10 +53,15 @@ internal final class _ModuleAnalyzer {
                 let protocolAnalyzer = _ProtocolAnalyzer(for: declaration, in: self)
                 _protocolAnalyzersForNames[name] = protocolAnalyzer
                 if declaration.accessLevel == .public {
-                    guard !_analyzer._hasPublicDeclaration(named: name) else {
+                    guard !_analyzer._hasDeclaration(named: name) else {
                         throw .invalidRedeclaration(of: name)
                     }
                     _analyzer._publicProtocolAnalyzersForNames[name] = protocolAnalyzer
+                } else {
+                    guard !_analyzer._hasPublicDeclaration(named: name) else {
+                        throw .invalidRedeclaration(of: name)
+                    }
+                    _analyzer._privateTypeNames.insert(name)
                 }
                 try protocolAnalyzer.registerDeclarations()
             case let .structure(name, _, _, _):
@@ -66,10 +71,15 @@ internal final class _ModuleAnalyzer {
                 let structureAnalyzer = _StructureAnalyzer(for: declaration, in: self)
                 _structureAnalyzersForNames[name] = structureAnalyzer
                 if declaration.accessLevel == .public {
-                    guard !_analyzer._hasPublicDeclaration(named: name) else {
+                    guard !_analyzer._hasDeclaration(named: name) else {
                         throw .invalidRedeclaration(of: name)
                     }
                     _analyzer._publicStructureAnalyzersForNames[name] = structureAnalyzer
+                } else {
+                    guard !_analyzer._hasPublicDeclaration(named: name) else {
+                        throw .invalidRedeclaration(of: name)
+                    }
+                    _analyzer._privateTypeNames.insert(name)
                 }
                 try structureAnalyzer.registerDeclarations()
             case let .constant(name, isExternal, _, _):
@@ -79,10 +89,15 @@ internal final class _ModuleAnalyzer {
                 let constantAnalyzer = _ConstantAnalyzer(for: declaration, in: self)
                 _constantAnalyzersForNames[name] = constantAnalyzer
                 if declaration.accessLevel == .public {
-                    guard !_analyzer._hasPublicUnlabeledDeclaration(named: name) else {
+                    guard !_analyzer._hasUnlabeledDeclaration(named: name) else {
                         throw .invalidRedeclaration(of: name)
                     }
                     _analyzer._publicConstantAnalyzersForNames[name] = constantAnalyzer
+                } else {
+                    guard !_analyzer._hasPublicUnlabeledDeclaration(named: name) else {
+                        throw .invalidRedeclaration(of: name)
+                    }
+                    _analyzer._privateConstantOrVariableNames.insert(name)
                 }
                 if isExternal {
                     try _analyzer._insertExternalName(name)
@@ -94,10 +109,15 @@ internal final class _ModuleAnalyzer {
                 let variableAnalyzer = _VariableAnalyzer(for: declaration, in: self)
                 _variableAnalyzersForNames[name] = variableAnalyzer
                 if declaration.accessLevel == .public {
-                    guard !_analyzer._hasPublicUnlabeledDeclaration(named: name) else {
+                    guard !_analyzer._hasUnlabeledDeclaration(named: name) else {
                         throw .invalidRedeclaration(of: name)
                     }
                     _analyzer._publicVariableAnalyzersForNames[name] = variableAnalyzer
+                } else {
+                    guard !_analyzer._hasPublicUnlabeledDeclaration(named: name) else {
+                        throw .invalidRedeclaration(of: name)
+                    }
+                    _analyzer._privateConstantOrVariableNames.insert(name)
                 }
                 if isExternal {
                     try _analyzer._insertExternalName(name)
@@ -117,15 +137,26 @@ internal final class _ModuleAnalyzer {
                     _unlabeledFunctionNames.insert(name)
                 }
                 if declaration.accessLevel == .public {
-                    guard !_analyzer._hasPublicTypeDeclaration(named: name) else {
+                    guard !_analyzer._hasTypeDeclaration(named: name) else {
                         throw .invalidRedeclaration(of: name)
                     }
                     _analyzer._publicFunctionNames.insert(name)
                     if parameters.isEmpty {
-                        guard !_analyzer._hasPublicConstantOrVariable(named: name) else {
+                        guard !_analyzer._hasConstantOrVariable(named: name) else {
                             throw .invalidRedeclaration(of: name)
                         }
                         _analyzer._publicUnlabeledFunctionNames.insert(name)
+                    }
+                } else {
+                    guard !_analyzer._hasPublicTypeDeclaration(named: name) else {
+                        throw .invalidRedeclaration(of: name)
+                    }
+                    _analyzer._privateFunctionNames.insert(name)
+                    if parameters.isEmpty {
+                        guard !_analyzer._hasPublicConstantOrVariable(named: name) else {
+                            throw .invalidRedeclaration(of: name)
+                        }
+                        _analyzer._privateUnlabeledFunctionNames.insert(name)
                     }
                 }
                 if isExternal {
