@@ -18,6 +18,7 @@ public struct SemanticAnalysisError: Hashable, Error {
         case functionWithNoBodyInStructure(named: Identifier)
         case protocolUsedAsConcreteType(named: Identifier)
         case undeclaredIdentifier(Identifier)
+        case useOfInaccessibleProtocol(named: Identifier)
         case useOfInaccessibleStructure(named: Identifier)
     }
     
@@ -130,6 +131,14 @@ public struct SemanticAnalysisError: Hashable, Error {
     }
     
     @inlinable
+    public static func useOfInaccessibleProtocol(
+        named name: Identifier,
+        at location: SourceLocation?
+    ) -> SemanticAnalysisError {
+        SemanticAnalysisError(_kind: .useOfInaccessibleProtocol(named: name), at: location)
+    }
+    
+    @inlinable
     public static func useOfInaccessibleStructure(
         named name: Identifier,
         at location: SourceLocation?
@@ -169,6 +178,8 @@ extension SemanticAnalysisError: CustomStringConvertible {
             "Protocol '\(name)' used as concrete type"
         case let .undeclaredIdentifier(name):
             "Undeclared identifier '\(name)'"
+        case let .useOfInaccessibleProtocol(named: name):
+            "Use of inaccessible protocol '\(name)'"
         case let .useOfInaccessibleStructure(named: name):
             "Use of inaccessible structure '\(name)'"
         }
