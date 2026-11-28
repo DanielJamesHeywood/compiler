@@ -127,7 +127,13 @@ internal final class _Parser {
         guard case let .identifier(identifier) = token.kind else {
             throw .unexpectedToken(token, expected: .type)
         }
-        return .identifier(identifier, at: token.location)
+        var type = .identifier(identifier, at: token.location) as SyntacticType
+        while _unparsedTokens.first?.kind == .period {
+            _unparsedTokens.removeFirst()
+            let name = try _parseIdentifier()
+            type = .member(name, of: type, at: token.location)
+        }
+        return type
     }
     
     @inlinable
