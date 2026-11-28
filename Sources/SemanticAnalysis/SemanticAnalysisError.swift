@@ -7,6 +7,7 @@ public struct SemanticAnalysisError: Hashable, Error {
     public enum Kind: Hashable, Sendable {
         case invalidRedeclaration(of: Identifier)
         case topLevelInitializer
+        case externalMember
     }
     
     public let kind: Kind
@@ -29,6 +30,11 @@ public struct SemanticAnalysisError: Hashable, Error {
     public static func topLevelInitializer(
         at location: SourceLocation?
     ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .topLevelInitializer, at: location) }
+    
+    @inlinable
+    public static func externalMember(
+        at location: SourceLocation?
+    ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .externalMember, at: location) }
 }
 
 extension SemanticAnalysisError: CustomStringConvertible {
@@ -40,6 +46,8 @@ extension SemanticAnalysisError: CustomStringConvertible {
             "Invalid redeclaration of '\(name)'"
         case .topLevelInitializer:
             "Top-level initializer"
+        case .externalMember:
+            "External member declaration"
         }
         return if let location {
             "\(kindDescription) at line \(location.line), column \(location.column) in \(location.path)"

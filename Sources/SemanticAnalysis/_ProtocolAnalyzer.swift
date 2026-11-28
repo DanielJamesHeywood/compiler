@@ -54,7 +54,7 @@ internal final class _ProtocolAnalyzer {
                 fatalError()
             case let .constant(name, isExternal, _, _), let .variable(name, isExternal, _, _):
                 guard !isExternal else {
-                    fatalError()
+                    throw .externalMember(at: member.location)
                 }
                 guard !_hasUnlabeledDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name, at: member.location)
@@ -64,7 +64,7 @@ internal final class _ProtocolAnalyzer {
                 _initializerAnalyzers.append(_InitializerAnalyzer(for: member, in: _moduleAnalyzer))
             case let .function(name, isExternal, parameters, _, _):
                 guard !isExternal else {
-                    fatalError()
+                    throw .externalMember(at: member.location)
                 }
                 _functionAnalyzers.append(_FunctionAnalyzer(for: member, in: _moduleAnalyzer))
                 if parameters.isEmpty {
