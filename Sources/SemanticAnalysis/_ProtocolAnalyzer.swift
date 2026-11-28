@@ -46,17 +46,26 @@ internal final class _ProtocolAnalyzer {
             preconditionFailure("The module analyzer has been deallocated")
         }
         for member in members {
+            if _syntacticProtocol.accessLevel == .private, member.accessLevel == .public {
+                fatalError()
+            }
             switch member.kind {
             case .protocol, .structure:
                 fatalError()
-            case let .constant(name, _, _, _), let .variable(name, _, _, _):
+            case let .constant(name, isExternal, _, _), let .variable(name, isExternal, _, _):
+                guard !isExternal else {
+                    fatalError()
+                }
                 guard !_hasUnlabeledDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name)
                 }
                 _propertyAnalyzersForNames[name] = _PropertyAnalyzer(for: member, in: _moduleAnalyzer)
             case .initializer:
                 _initializerAnalyzers.append(_InitializerAnalyzer(for: member, in: _moduleAnalyzer))
-            case let .function(name, _, parameters, _, _):
+            case let .function(name, isExternal, parameters, _, _):
+                guard !isExternal else {
+                    fatalError()
+                }
                 _functionAnalyzers.append(_FunctionAnalyzer(for: member, in: _moduleAnalyzer))
                 if parameters.isEmpty {
                     guard !_hasConstantOrVariable(named: name) else {

@@ -55,6 +55,9 @@ internal final class _StructureAnalyzer {
             preconditionFailure("The module analyzer has been deallocated")
         }
         for member in members {
+            if _syntacticStructure.accessLevel == .private, member.accessLevel == .public {
+                fatalError()
+            }
             switch member.kind {
             case let .protocol(name, _, _):
                 guard !_hasDeclaration(named: name) else {
@@ -63,21 +66,30 @@ internal final class _StructureAnalyzer {
                 let protocolAnalyzer = _ProtocolAnalyzer(for: member, in: _moduleAnalyzer)
                 _protocolAnalyzersForNames[name] = protocolAnalyzer
                 try protocolAnalyzer.registerDeclarations()
-            case let .structure(name, _, _, _):
+            case let .structure(name, isExternal, _, _):
+                guard !isExternal else {
+                    fatalError()
+                }
                 guard !_hasDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name)
                 }
                 let structureAnalyzer = _StructureAnalyzer(for: member, in: _moduleAnalyzer)
                 _structureAnalyzersForNames[name] = structureAnalyzer
                 try structureAnalyzer.registerDeclarations()
-            case let .constant(name, _, _, _), let .variable(name, _, _, _):
+            case let .constant(name, isExternal, _, _), let .variable(name, isExternal, _, _):
+                guard !isExternal else {
+                    fatalError()
+                }
                 guard !_hasUnlabeledDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name)
                 }
                 _propertyAnalyzersForNames[name] = _PropertyAnalyzer(for: member, in: _moduleAnalyzer)
             case .initializer:
                 _initializerAnalyzers.append(_InitializerAnalyzer(for: member, in: _moduleAnalyzer))
-            case let .function(name, _, parameters, _, _):
+            case let .function(name, isExternal, parameters, _, _):
+                guard !isExternal else {
+                    fatalError()
+                }
                 guard !_hasTypeDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name)
                 }
