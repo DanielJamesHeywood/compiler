@@ -50,7 +50,7 @@ internal final class _ModuleAnalyzer {
                 guard !_hasDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name)
                 }
-                let protocolAnalyzer = try _ProtocolAnalyzer(for: declaration, in: self)
+                let protocolAnalyzer = _ProtocolAnalyzer(for: declaration, in: self)
                 _protocolAnalyzersForNames[name] = protocolAnalyzer
                 if declaration.accessLevel == .public {
                     guard !_analyzer._hasPublicDeclaration(named: name) else {
@@ -63,7 +63,7 @@ internal final class _ModuleAnalyzer {
                 guard !_hasDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name)
                 }
-                let structureAnalyzer = try _StructureAnalyzer(for: declaration, in: self)
+                let structureAnalyzer = _StructureAnalyzer(for: declaration, in: self)
                 _structureAnalyzersForNames[name] = structureAnalyzer
                 if declaration.accessLevel == .public {
                     guard !_analyzer._hasPublicDeclaration(named: name) else {
@@ -76,7 +76,7 @@ internal final class _ModuleAnalyzer {
                 guard !_hasUnlabeledDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name)
                 }
-                let constantAnalyzer = try _ConstantAnalyzer(for: declaration, in: self)
+                let constantAnalyzer = _ConstantAnalyzer(for: declaration, in: self)
                 _constantAnalyzersForNames[name] = constantAnalyzer
                 if declaration.accessLevel == .public {
                     guard !_analyzer._hasPublicUnlabeledDeclaration(named: name) else {
@@ -91,7 +91,7 @@ internal final class _ModuleAnalyzer {
                 guard !_hasUnlabeledDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name)
                 }
-                let variableAnalyzer = try _VariableAnalyzer(for: declaration, in: self)
+                let variableAnalyzer = _VariableAnalyzer(for: declaration, in: self)
                 _variableAnalyzersForNames[name] = variableAnalyzer
                 if declaration.accessLevel == .public {
                     guard !_analyzer._hasPublicUnlabeledDeclaration(named: name) else {
@@ -108,7 +108,7 @@ internal final class _ModuleAnalyzer {
                 guard !_hasTypeDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name)
                 }
-                _functionAnalyzers.append(try _FunctionAnalyzer(for: declaration, in: self))
+                _functionAnalyzers.append(_FunctionAnalyzer(for: declaration, in: self))
                 _functionNames.insert(name)
                 if parameters.isEmpty {
                     guard !_hasConstantOrVariable(named: name) else {

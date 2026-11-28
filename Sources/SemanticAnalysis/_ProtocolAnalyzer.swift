@@ -11,7 +11,7 @@ internal final class _ProtocolAnalyzer {
     internal let _syntacticProtocol: SyntacticDeclaration
     
     @usableFromInline
-    internal let _container: _Container
+    internal weak let _moduleAnalyzer: _ModuleAnalyzer?
     
     @usableFromInline
     internal var _propertyAnalyzersForNames = [:] as OrderedDictionary<Identifier, _PropertyAnalyzer>
@@ -29,42 +29,21 @@ internal final class _ProtocolAnalyzer {
     internal var _semanticProtocol: SemanticProtocol?
     
     @inlinable
-    internal init(
-        for syntacticProtocol: SyntacticDeclaration,
-        in container: _Container
-    ) throws(SemanticAnalysisError) {
+    internal init(for syntacticProtocol: SyntacticDeclaration, in moduleAnalyzer: _ModuleAnalyzer) {
         guard case .protocol = syntacticProtocol.kind else {
             preconditionFailure("The declaration is not a protocol declaration")
         }
-        if let syntacticContainer = container._syntacticDeclaration {
-            if syntacticContainer.accessLevel == .private, syntacticProtocol.accessLevel == .public {
-                fatalError()
-            }
-        }
         self._syntacticProtocol = syntacticProtocol
-        self._container = container
-    }
-    
-    @inlinable
-    internal convenience init(
-        for syntacticProtocol: SyntacticDeclaration,
-        in moduleAnalyzer: _ModuleAnalyzer
-    ) throws(SemanticAnalysisError) {
-        try self.init(for: syntacticProtocol, in: _Container(moduleAnalyzer))
-    }
-    
-    @inlinable
-    internal convenience init(
-        for syntacticProtocol: SyntacticDeclaration,
-        in structureAnalyzer: _StructureAnalyzer
-    ) throws(SemanticAnalysisError) {
-        try self.init(for: syntacticProtocol, in: _Container(structureAnalyzer))
+        self._moduleAnalyzer = moduleAnalyzer
     }
     
     @inlinable
     internal func registerDeclarations() throws(SemanticAnalysisError) {
         guard case let .protocol(_, _, members) = _syntacticProtocol.kind else {
             preconditionFailure("The declaration is not a protocol declaration")
+        }
+        guard let _moduleAnalyzer else {
+            preconditionFailure("The module analyzer has been deallocated")
         }
         for member in members {
             switch member.kind {
@@ -74,11 +53,11 @@ internal final class _ProtocolAnalyzer {
                 guard !_hasUnlabeledDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name)
                 }
-                _propertyAnalyzersForNames[name] = try _PropertyAnalyzer(for: member, in: self)
+                _propertyAnalyzersForNames[name] = _PropertyAnalyzer(for: member, in: _moduleAnalyzer)
             case .initializer:
-                _initializerAnalyzers.append(try _InitializerAnalyzer(for: member, in: self))
+                _initializerAnalyzers.append(_InitializerAnalyzer(for: member, in: _moduleAnalyzer))
             case let .function(name, _, parameters, _, _):
-                _functionAnalyzers.append(try _FunctionAnalyzer(for: member, in: self))
+                _functionAnalyzers.append(_FunctionAnalyzer(for: member, in: _moduleAnalyzer))
                 if parameters.isEmpty {
                     guard !_hasConstantOrVariable(named: name) else {
                         throw .invalidRedeclaration(of: name)

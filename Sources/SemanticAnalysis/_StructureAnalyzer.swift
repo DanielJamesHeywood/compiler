@@ -11,7 +11,7 @@ internal final class _StructureAnalyzer {
     internal let _syntacticStructure: SyntacticDeclaration
     
     @usableFromInline
-    internal let _container: _Container
+    internal weak let _moduleAnalyzer: _ModuleAnalyzer?
     
     @usableFromInline
     internal var _protocolAnalyzersForNames = [:] as OrderedDictionary<Identifier, _ProtocolAnalyzer>
@@ -38,39 +38,12 @@ internal final class _StructureAnalyzer {
     internal var _semanticStructure: SemanticStructure?
     
     @inlinable
-    internal init(
-        for syntacticStructure: SyntacticDeclaration,
-        in container: _Container
-    ) throws(SemanticAnalysisError) {
-        guard case let .structure(_, isExternal, _, _) = syntacticStructure.kind else {
+    internal init(for syntacticStructure: SyntacticDeclaration, in moduleAnalyzer: _ModuleAnalyzer) {
+        guard case .structure = syntacticStructure.kind else {
             preconditionFailure("The declaration is not a structure declaration")
         }
-        if let syntacticContainer = container._syntacticDeclaration {
-            guard !isExternal else {
-                fatalError()
-            }
-            if syntacticContainer.accessLevel == .private, syntacticStructure.accessLevel == .public {
-                fatalError()
-            }
-        }
         self._syntacticStructure = syntacticStructure
-        self._container = container
-    }
-    
-    @inlinable
-    internal convenience init(
-        for syntacticStructure: SyntacticDeclaration,
-        in moduleAnalyzer: _ModuleAnalyzer
-    ) throws(SemanticAnalysisError) {
-        try self.init(for: syntacticStructure, in: _Container(moduleAnalyzer))
-    }
-    
-    @inlinable
-    internal convenience init(
-        for syntacticStructure: SyntacticDeclaration,
-        in structureAnalyzer: _StructureAnalyzer
-    ) throws(SemanticAnalysisError) {
-        try self.init(for: syntacticStructure, in: _Container(structureAnalyzer))
+        self._moduleAnalyzer = moduleAnalyzer
     }
     
     @inlinable
@@ -78,34 +51,37 @@ internal final class _StructureAnalyzer {
         guard case let .structure(_, _, _, members) = _syntacticStructure.kind else {
             preconditionFailure("The declaration is not a structure declaration")
         }
+        guard let _moduleAnalyzer else {
+            preconditionFailure("The module analyzer has been deallocated")
+        }
         for member in members {
             switch member.kind {
             case let .protocol(name, _, _):
                 guard !_hasDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name)
                 }
-                let protocolAnalyzer = try _ProtocolAnalyzer(for: member, in: self)
+                let protocolAnalyzer = _ProtocolAnalyzer(for: member, in: _moduleAnalyzer)
                 _protocolAnalyzersForNames[name] = protocolAnalyzer
                 try protocolAnalyzer.registerDeclarations()
             case let .structure(name, _, _, _):
                 guard !_hasDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name)
                 }
-                let structureAnalyzer = try _StructureAnalyzer(for: member, in: self)
+                let structureAnalyzer = _StructureAnalyzer(for: member, in: _moduleAnalyzer)
                 _structureAnalyzersForNames[name] = structureAnalyzer
                 try structureAnalyzer.registerDeclarations()
             case let .constant(name, _, _, _), let .variable(name, _, _, _):
                 guard !_hasUnlabeledDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name)
                 }
-                _propertyAnalyzersForNames[name] = try _PropertyAnalyzer(for: member, in: self)
+                _propertyAnalyzersForNames[name] = _PropertyAnalyzer(for: member, in: _moduleAnalyzer)
             case .initializer:
-                _initializerAnalyzers.append(try _InitializerAnalyzer(for: member, in: self))
+                _initializerAnalyzers.append(_InitializerAnalyzer(for: member, in: _moduleAnalyzer))
             case let .function(name, _, parameters, _, _):
                 guard !_hasTypeDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name)
                 }
-                _functionAnalyzers.append(try _FunctionAnalyzer(for: member, in: self))
+                _functionAnalyzers.append(_FunctionAnalyzer(for: member, in: _moduleAnalyzer))
                 _functionNames.insert(name)
                 if parameters.isEmpty {
                     guard !_hasConstantOrVariable(named: name) else {
