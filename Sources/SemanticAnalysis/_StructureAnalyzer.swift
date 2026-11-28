@@ -68,7 +68,7 @@ internal final class _StructureAnalyzer {
                 try protocolAnalyzer.registerDeclarations()
             case let .structure(name, isExternal, _, _):
                 guard !isExternal else {
-                    throw .externalMember(at: member.location)
+                    throw .externalMemberDeclaration(at: member.location)
                 }
                 guard !_hasDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name, at: member.location)
@@ -78,7 +78,7 @@ internal final class _StructureAnalyzer {
                 try structureAnalyzer.registerDeclarations()
             case let .constant(name, isExternal, _, _), let .variable(name, isExternal, _, _):
                 guard !isExternal else {
-                    throw .externalMember(at: member.location)
+                    throw .externalMemberDeclaration(at: member.location)
                 }
                 guard !_hasUnlabeledDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name, at: member.location)
@@ -88,7 +88,7 @@ internal final class _StructureAnalyzer {
                 _initializerAnalyzers.append(_InitializerAnalyzer(for: member, in: _moduleAnalyzer))
             case let .function(name, isExternal, parameters, _, _):
                 guard !isExternal else {
-                    throw .externalMember(at: member.location)
+                    throw .externalMemberDeclaration(at: member.location)
                 }
                 guard !_hasTypeDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name, at: member.location)
