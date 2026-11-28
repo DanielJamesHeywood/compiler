@@ -47,7 +47,7 @@ internal final class _ProtocolAnalyzer {
         }
         for member in members {
             if _syntacticProtocol.accessLevel == .private, member.accessLevel == .public {
-                fatalError()
+                throw .publicMemberDeclaredInPrivateProtocol(at: member.location)
             }
             switch member.kind {
             case .protocol, .structure:

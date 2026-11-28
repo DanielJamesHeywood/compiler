@@ -7,6 +7,8 @@ public struct SemanticAnalysisError: Hashable, Error {
     public enum Kind: Hashable, Sendable {
         case invalidRedeclaration(of: Identifier)
         case topLevelInitializer
+        case publicMemberDeclaredInPrivateProtocol
+        case publicMemberDeclaredInPrivateStructure
         case typeDeclaredInProtocol
         case externalMemberDeclaration
     }
@@ -33,6 +35,16 @@ public struct SemanticAnalysisError: Hashable, Error {
     ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .topLevelInitializer, at: location) }
     
     @inlinable
+    public static func publicMemberDeclaredInPrivateProtocol(
+        at location: SourceLocation?
+    ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .publicMemberDeclaredInPrivateProtocol, at: location) }
+    
+    @inlinable
+    public static func publicMemberDeclaredInPrivateStructure(
+        at location: SourceLocation?
+    ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .publicMemberDeclaredInPrivateStructure, at: location) }
+    
+    @inlinable
     public static func typeDeclaredInProtocol(
         at location: SourceLocation?
     ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .typeDeclaredInProtocol, at: location) }
@@ -52,6 +64,10 @@ extension SemanticAnalysisError: CustomStringConvertible {
             "Invalid redeclaration of '\(name)'"
         case .topLevelInitializer:
             "Top-level initializer"
+        case .publicMemberDeclaredInPrivateProtocol:
+            "Public member declared in private protocol"
+        case .publicMemberDeclaredInPrivateStructure:
+            "Public member declared in private structure"
         case .typeDeclaredInProtocol:
             "Type declared in protocol"
         case .externalMemberDeclaration:

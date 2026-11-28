@@ -56,7 +56,7 @@ internal final class _StructureAnalyzer {
         }
         for member in members {
             if _syntacticStructure.accessLevel == .private, member.accessLevel == .public {
-                fatalError()
+                throw .publicMemberDeclaredInPrivateStructure(at: member.location)
             }
             switch member.kind {
             case let .protocol(name, _, _):
