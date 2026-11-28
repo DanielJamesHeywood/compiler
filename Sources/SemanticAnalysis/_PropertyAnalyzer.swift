@@ -9,14 +9,33 @@ internal enum _PropertyAnalyzer {
 extension _PropertyAnalyzer {
     
     @inlinable
-    internal init(for syntacticDeclaration: SyntacticDeclaration, in moduleAnalyzer: _ModuleAnalyzer) {
+    internal init(
+        for syntacticDeclaration: SyntacticDeclaration,
+        in container: _Container
+    ) throws(SemanticAnalysisError) {
         self = switch syntacticDeclaration.kind {
         case .constant:
-            .constantAnalyzer(_ConstantAnalyzer(for: syntacticDeclaration, in: moduleAnalyzer))
+            .constantAnalyzer(try _ConstantAnalyzer(for: syntacticDeclaration, in: container))
         case .variable:
-            .variableAnalyzer(_VariableAnalyzer(for: syntacticDeclaration, in: moduleAnalyzer))
+            .variableAnalyzer(try _VariableAnalyzer(for: syntacticDeclaration, in: container))
         default:
             preconditionFailure("The declaration is not a property")
         }
+    }
+    
+    @inlinable
+    internal init(
+        for syntacticDeclaration: SyntacticDeclaration,
+        in protocolAnalyzer: _ProtocolAnalyzer
+    ) throws(SemanticAnalysisError) {
+        try self.init(for: syntacticDeclaration, in: _Container(protocolAnalyzer))
+    }
+    
+    @inlinable
+    internal init(
+        for syntacticDeclaration: SyntacticDeclaration,
+        in structureAnalyzer: _StructureAnalyzer
+    ) throws(SemanticAnalysisError) {
+        try self.init(for: syntacticDeclaration, in: _Container(structureAnalyzer))
     }
 }

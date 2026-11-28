@@ -8,17 +8,36 @@ internal final class _InitializerAnalyzer {
     internal let _syntacticInitializer: SyntacticDeclaration
     
     @usableFromInline
-    internal weak let _moduleAnalyzer: _ModuleAnalyzer?
+    internal let _container: _Container
     
     @usableFromInline
     internal var _semanticInitializer: SemanticInitializer?
     
     @inlinable
-    internal init(for syntacticInitializer: SyntacticDeclaration, in moduleAnalyzer: _ModuleAnalyzer) {
+    internal init(
+        for syntacticInitializer: SyntacticDeclaration,
+        in container: _Container
+    ) throws(SemanticAnalysisError) {
         guard case .initializer = syntacticInitializer.kind else {
             preconditionFailure("The declaration is not an initializer declaration")
         }
         self._syntacticInitializer = syntacticInitializer
-        self._moduleAnalyzer = moduleAnalyzer
+        self._container = container
+    }
+    
+    @inlinable
+    internal convenience init(
+        for syntacticInitializer: SyntacticDeclaration,
+        in protocolAnalyzer: _ProtocolAnalyzer
+    ) throws(SemanticAnalysisError) {
+        try self.init(for: syntacticInitializer, in: _Container(protocolAnalyzer))
+    }
+    
+    @inlinable
+    internal convenience init(
+        for syntacticInitializer: SyntacticDeclaration,
+        in structureAnalyzer: _StructureAnalyzer
+    ) throws(SemanticAnalysisError) {
+        try self.init(for: syntacticInitializer, in: _Container(structureAnalyzer))
     }
 }

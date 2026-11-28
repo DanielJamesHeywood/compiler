@@ -8,17 +8,44 @@ internal final class _FunctionAnalyzer {
     internal let _syntacticFunction: SyntacticDeclaration
     
     @usableFromInline
-    internal weak let _moduleAnalyzer: _ModuleAnalyzer?
+    internal let _container: _Container
     
     @usableFromInline
     internal var _semanticFunction: SemanticFunction?
     
     @inlinable
-    internal init(for syntacticFunction: SyntacticDeclaration, in moduleAnalyzer: _ModuleAnalyzer) {
+    internal init(
+        for syntacticFunction: SyntacticDeclaration,
+        in container: _Container
+    ) throws(SemanticAnalysisError) {
         guard case .function = syntacticFunction.kind else {
             preconditionFailure("The declaration is not a function declaration")
         }
         self._syntacticFunction = syntacticFunction
-        self._moduleAnalyzer = moduleAnalyzer
+        self._container = container
+    }
+    
+    @inlinable
+    internal convenience init(
+        for syntacticFunction: SyntacticDeclaration,
+        in moduleAnalyzer: _ModuleAnalyzer
+    ) throws(SemanticAnalysisError) {
+        try self.init(for: syntacticFunction, in: _Container(moduleAnalyzer))
+    }
+    
+    @inlinable
+    internal convenience init(
+        for syntacticFunction: SyntacticDeclaration,
+        in protocolAnalyzer: _ProtocolAnalyzer
+    ) throws(SemanticAnalysisError) {
+        try self.init(for: syntacticFunction, in: _Container(protocolAnalyzer))
+    }
+    
+    @inlinable
+    internal convenience init(
+        for syntacticFunction: SyntacticDeclaration,
+        in structureAnalyzer: _StructureAnalyzer
+    ) throws(SemanticAnalysisError) {
+        try self.init(for: syntacticFunction, in: _Container(structureAnalyzer))
     }
 }

@@ -55,9 +55,6 @@ internal final class _StructureAnalyzer {
             preconditionFailure("The module analyzer has been deallocated")
         }
         for member in members {
-            if _syntacticStructure.accessLevel == .private, member.accessLevel == .public {
-                throw .publicMemberDeclaredInPrivateStructure(at: member.location)
-            }
             switch member.kind {
             case let .protocol(name, _, _):
                 guard !_hasDeclaration(named: name) else {
@@ -76,24 +73,18 @@ internal final class _StructureAnalyzer {
                 let structureAnalyzer = _StructureAnalyzer(for: member, in: _moduleAnalyzer)
                 _structureAnalyzersForNames[name] = structureAnalyzer
                 try structureAnalyzer.registerDeclarations()
-            case let .constant(name, isExternal, _, _), let .variable(name, isExternal, _, _):
-                guard !isExternal else {
-                    throw .externalMemberDeclaration(at: member.location)
-                }
+            case let .constant(name, _, _, _), let .variable(name, _, _, _):
                 guard !_hasUnlabeledDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name, at: member.location)
                 }
-                _propertyAnalyzersForNames[name] = _PropertyAnalyzer(for: member, in: _moduleAnalyzer)
+                _propertyAnalyzersForNames[name] = try _PropertyAnalyzer(for: member, in: self)
             case .initializer:
-                _initializerAnalyzers.append(_InitializerAnalyzer(for: member, in: _moduleAnalyzer))
-            case let .function(name, isExternal, parameters, _, _):
-                guard !isExternal else {
-                    throw .externalMemberDeclaration(at: member.location)
-                }
+                _initializerAnalyzers.append(try _InitializerAnalyzer(for: member, in: self))
+            case let .function(name, _, parameters, _, _):
                 guard !_hasTypeDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name, at: member.location)
                 }
-                _functionAnalyzers.append(_FunctionAnalyzer(for: member, in: _moduleAnalyzer))
+                _functionAnalyzers.append(try _FunctionAnalyzer(for: member, in: self))
                 _functionNames.insert(name)
                 if parameters.isEmpty {
                     guard !_hasConstantOrVariable(named: name) else {
