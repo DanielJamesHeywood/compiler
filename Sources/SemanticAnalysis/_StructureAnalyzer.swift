@@ -60,15 +60,21 @@ internal final class _StructureAnalyzer {
                 guard !_hasDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name, at: member.location)
                 }
+                if _syntacticStructure.accessLevel == .private, member.accessLevel == .public {
+                    throw .publicMemberDeclaredInPrivateStructure(at: member.location)
+                }
                 let protocolAnalyzer = _ProtocolAnalyzer(for: member, in: _moduleAnalyzer)
                 _protocolAnalyzersForNames[name] = protocolAnalyzer
                 try protocolAnalyzer.registerDeclarations()
             case let .structure(name, isExternal, _, _):
+                guard !_hasDeclaration(named: name) else {
+                    throw .invalidRedeclaration(of: name, at: member.location)
+                }
                 guard !isExternal else {
                     throw .externalMemberDeclaration(at: member.location)
                 }
-                guard !_hasDeclaration(named: name) else {
-                    throw .invalidRedeclaration(of: name, at: member.location)
+                if _syntacticStructure.accessLevel == .private, member.accessLevel == .public {
+                    throw .publicMemberDeclaredInPrivateStructure(at: member.location)
                 }
                 let structureAnalyzer = _StructureAnalyzer(for: member, in: _moduleAnalyzer)
                 _structureAnalyzersForNames[name] = structureAnalyzer

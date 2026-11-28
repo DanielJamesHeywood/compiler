@@ -18,7 +18,7 @@ internal final class _VariableAnalyzer {
         for syntacticVariable: SyntacticDeclaration,
         in container: _Container
     ) throws(SemanticAnalysisError) {
-        guard case .variable = syntacticVariable.kind else {
+        guard case let .variable(_, isExternal, _, _) = syntacticVariable.kind else {
             preconditionFailure("The declaration is not a variable")
         }
         self._syntacticVariable = syntacticVariable

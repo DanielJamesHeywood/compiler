@@ -18,7 +18,7 @@ internal final class _ConstantAnalyzer {
         for syntacticConstant: SyntacticDeclaration,
         in container: _Container
     ) throws(SemanticAnalysisError) {
-        guard case .constant = syntacticConstant.kind else {
+        guard case let .constant(_, isExternal, _, _) = syntacticConstant.kind else {
             preconditionFailure("The declaration is not a constant")
         }
         self._syntacticConstant = syntacticConstant
