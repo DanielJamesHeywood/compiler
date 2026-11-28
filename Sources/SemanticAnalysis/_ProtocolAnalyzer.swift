@@ -51,7 +51,7 @@ internal final class _ProtocolAnalyzer {
             }
             switch member.kind {
             case .protocol, .structure:
-                fatalError()
+                throw .typeDeclaredInProtocol(at: member.location)
             case let .constant(name, isExternal, _, _), let .variable(name, isExternal, _, _):
                 guard !isExternal else {
                     throw .externalMemberDeclaration(at: member.location)
