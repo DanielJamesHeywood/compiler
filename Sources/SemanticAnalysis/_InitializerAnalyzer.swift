@@ -34,6 +34,9 @@ internal final class _InitializerAnalyzer {
                 preconditionFailure("The initializer is not declared in a protocol or structure")
             }
         }
+        if case .structure = syntacticContainer.kind, body == nil {
+            throw .initializerWithNoBodyInStructure(at: syntacticInitializer.location)
+        }
         self._syntacticInitializer = syntacticInitializer
         self._container = container
     }

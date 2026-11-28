@@ -14,6 +14,8 @@ public struct SemanticAnalysisError: Hashable, Error {
         case nonExternalConstantWithNoInitialValue(named: Identifier)
         case nonExternalVariableWithNoInitialValue(named: Identifier)
         case nonExternalFunctionWithNoBody(named: Identifier)
+        case initializerWithNoBodyInStructure
+        case functionWithNoBodyInStructure(named: Identifier)
     }
     
     public let kind: Kind
@@ -92,6 +94,21 @@ public struct SemanticAnalysisError: Hashable, Error {
     ) -> SemanticAnalysisError {
         SemanticAnalysisError(_kind: .nonExternalFunctionWithNoBody(named: name), at: location)
     }
+    
+    @inlinable
+    public static func initializerWithNoBodyInStructure(
+        at location: SourceLocation?
+    ) -> SemanticAnalysisError {
+        SemanticAnalysisError(_kind: .initializerWithNoBodyInStructure, at: location)
+    }
+    
+    @inlinable
+    public static func functionWithNoBodyInStructure(
+        named name: Identifier,
+        at location: SourceLocation?
+    ) -> SemanticAnalysisError {
+        SemanticAnalysisError(_kind: .functionWithNoBodyInStructure(named: name), at: location)
+    }
 }
 
 extension SemanticAnalysisError: CustomStringConvertible {
@@ -112,11 +129,15 @@ extension SemanticAnalysisError: CustomStringConvertible {
         case .publicMemberDeclaredInPrivateStructure:
             "Public member declared in private structure"
         case let .nonExternalConstantWithNoInitialValue(named: name):
-            "Non-external variable '\(name)' with no initial value"
+            "Non-external constant '\(name)' with no initial value"
         case let .nonExternalVariableWithNoInitialValue(named: name):
             "Non-external variable '\(name)' with no initial value"
         case let .nonExternalFunctionWithNoBody(named: name):
             "Non-external function '\(name)' with no body"
+        case .initializerWithNoBodyInStructure:
+            "Initializer with no body in structure"
+        case let .functionWithNoBodyInStructure(named: name):
+            "Function '\(name)' with no body in structure"
         }
         return if let location {
             "\(kindDescription) at line \(location.line), column \(location.column) in \(location.path)"

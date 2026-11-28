@@ -35,6 +35,9 @@ internal final class _FunctionAnalyzer {
                     preconditionFailure("The function is not declared in a protocol or structure")
                 }
             }
+            if case .structure = syntacticContainer.kind, body == nil {
+                throw .functionWithNoBodyInStructure(named: name, at: syntacticFunction.location)
+            }
         } else if !isExternal, body == nil {
             throw .nonExternalFunctionWithNoBody(named: name, at: syntacticFunction.location)
         }
