@@ -197,6 +197,34 @@ internal final class _ModuleAnalyzer {
     }
     
     @inlinable
+    internal func _protocolAnalyzer(
+        for syntacticType: SyntacticType
+    ) throws(SemanticAnalysisError) -> _ProtocolAnalyzer {
+        switch syntacticType.kind {
+        case let .identifier(name):
+            guard let protocolAnalyzer = _protocolAnalyzer(named: name) else {
+                throw _structureAnalyzer(named: name) != nil ?
+                    .structureUsedAsProtocol(named: name, at: syntacticType.location) :
+                    .undeclaredIdentifier(name, at: syntacticType.location)
+            }
+            return protocolAnalyzer
+        case let .member(name, of: syntacticBase):
+            let baseStructureAnalyzer = try _structureAnalyzer(for: syntacticBase)
+            guard let protocolAnalyzer = baseStructureAnalyzer._protocolAnalyzer(named: name) else {
+                throw baseStructureAnalyzer._hasStructureDeclaration(named: name) ?
+                    .structureUsedAsProtocol(named: name, at: syntacticType.location) :
+                    .undeclaredIdentifier(name, at: syntacticType.location)
+            }
+            if protocolAnalyzer._syntacticProtocol.accessLevel == .private, protocolAnalyzer._moduleAnalyzer !== self {
+                throw .useOfInaccessibleProtocol(named: name, at: syntacticType.location)
+            }
+            return protocolAnalyzer
+        default:
+            preconditionFailure("The type is primitive")
+        }
+    }
+    
+    @inlinable
     internal func _structureAnalyzer(
         for syntacticType: SyntacticType
     ) throws(SemanticAnalysisError) -> _StructureAnalyzer {
@@ -204,7 +232,7 @@ internal final class _ModuleAnalyzer {
         case let .identifier(name):
             guard let structureAnalyzer = _structureAnalyzer(named: name) else {
                 throw _protocolAnalyzer(named: name) != nil ?
-                    .protocolUsedAsConcreteType(named: name, at: syntacticType.location) :
+                    .protocolUsedAsStructure(named: name, at: syntacticType.location) :
                     .undeclaredIdentifier(name, at: syntacticType.location)
             }
             return structureAnalyzer
@@ -212,7 +240,7 @@ internal final class _ModuleAnalyzer {
             let baseStructureAnalyzer = try _structureAnalyzer(for: syntacticBase)
             guard let structureAnalyzer = baseStructureAnalyzer._structureAnalyzer(named: name) else {
                 throw baseStructureAnalyzer._hasProtocolDeclaration(named: name) ?
-                    .protocolUsedAsConcreteType(named: name, at: syntacticType.location) :
+                    .protocolUsedAsStructure(named: name, at: syntacticType.location) :
                     .undeclaredIdentifier(name, at: syntacticType.location)
             }
             if structureAnalyzer._syntacticStructure.accessLevel == .private, structureAnalyzer._moduleAnalyzer !== self {

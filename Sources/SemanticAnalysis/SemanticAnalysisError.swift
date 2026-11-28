@@ -16,7 +16,8 @@ public struct SemanticAnalysisError: Hashable, Error {
         case nonExternalFunctionWithNoBody(named: Identifier)
         case initializerWithNoBodyInStructure
         case functionWithNoBodyInStructure(named: Identifier)
-        case protocolUsedAsConcreteType(named: Identifier)
+        case protocolUsedAsStructure(named: Identifier)
+        case structureUsedAsProtocol(named: Identifier)
         case undeclaredIdentifier(Identifier)
         case useOfInaccessibleProtocol(named: Identifier)
         case useOfInaccessibleStructure(named: Identifier)
@@ -115,11 +116,19 @@ public struct SemanticAnalysisError: Hashable, Error {
     }
     
     @inlinable
-    public static func protocolUsedAsConcreteType(
+    public static func protocolUsedAsStructure(
         named name: Identifier,
         at location: SourceLocation?
     ) -> SemanticAnalysisError {
-        SemanticAnalysisError(_kind: .protocolUsedAsConcreteType(named: name), at: location)
+        SemanticAnalysisError(_kind: .protocolUsedAsStructure(named: name), at: location)
+    }
+    
+    @inlinable
+    public static func structureUsedAsProtocol(
+        named name: Identifier,
+        at location: SourceLocation?
+    ) -> SemanticAnalysisError {
+        SemanticAnalysisError(_kind: .structureUsedAsProtocol(named: name), at: location)
     }
     
     @inlinable
@@ -174,8 +183,10 @@ extension SemanticAnalysisError: CustomStringConvertible {
             "Initializer with no body in structure"
         case let .functionWithNoBodyInStructure(named: name):
             "Function '\(name)' with no body in structure"
-        case let .protocolUsedAsConcreteType(named: name):
-            "Protocol '\(name)' used as concrete type"
+        case let .protocolUsedAsStructure(named: name):
+            "Protocol '\(name)' used as structure"
+        case let .structureUsedAsProtocol(named: name):
+            "Structure '\(name)' used as protocol"
         case let .undeclaredIdentifier(name):
             "Undeclared identifier '\(name)'"
         case let .useOfInaccessibleProtocol(named: name):
