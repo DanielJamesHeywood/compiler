@@ -209,7 +209,16 @@ internal final class _ModuleAnalyzer {
             }
             return structureAnalyzer
         case let .member(name, of: syntacticBase):
-            fatalError()
+            let baseStructureAnalyzer = try _structureAnalyzer(for: syntacticBase)
+            guard let structureAnalyzer = baseStructureAnalyzer._structureAnalyzer(named: name) else {
+                throw baseStructureAnalyzer._hasProtocolDeclaration(named: name) ?
+                    .protocolUsedAsConcreteType(named: name, at: syntacticType.location) :
+                    .undeclaredIdentifier(name, at: syntacticType.location)
+            }
+            if structureAnalyzer._syntacticStructure.accessLevel == .private, structureAnalyzer._moduleAnalyzer !== self {
+                throw .useOfInaccessibleStructure(named: name, at: syntacticType.location)
+            }
+            return structureAnalyzer
         default:
             preconditionFailure("The type is primitive")
         }

@@ -114,7 +114,17 @@ internal final class _StructureAnalyzer {
     
     @inlinable
     internal func _hasTypeDeclaration(named name: Identifier) -> Bool {
-        _protocolAnalyzersForNames.keys.contains(name) || _structureAnalyzersForNames.keys.contains(name)
+        _hasProtocolDeclaration(named: name) || _hasStructureDeclaration(named: name)
+    }
+    
+    @inlinable
+    internal func _hasProtocolDeclaration(named name: Identifier) -> Bool {
+        _protocolAnalyzersForNames.keys.contains(name)
+    }
+    
+    @inlinable
+    internal func _hasStructureDeclaration(named name: Identifier) -> Bool {
+        _structureAnalyzersForNames.keys.contains(name)
     }
     
     @inlinable
@@ -131,4 +141,7 @@ internal final class _StructureAnalyzer {
     internal func _hasUnlabeledFunction(named name: Identifier) -> Bool {
         _unlabeledFunctionNames.contains(name)
     }
+    
+    @inlinable
+    internal func _structureAnalyzer(named name: Identifier) -> _StructureAnalyzer? { _structureAnalyzersForNames[name] }
 }
