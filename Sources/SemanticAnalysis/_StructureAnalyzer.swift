@@ -143,5 +143,8 @@ internal final class _StructureAnalyzer {
     }
     
     @inlinable
+    internal func _protocolAnalyzer(named name: Identifier) -> _ProtocolAnalyzer? { _protocolAnalyzersForNames[name] }
+    
+    @inlinable
     internal func _structureAnalyzer(named name: Identifier) -> _StructureAnalyzer? { _structureAnalyzersForNames[name] }
 }
