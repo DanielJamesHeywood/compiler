@@ -16,6 +16,7 @@ public struct SemanticAnalysisError: Hashable, Error {
         case nonExternalFunctionWithNoBody(named: Identifier)
         case initializerWithNoBodyInStructure
         case functionWithNoBodyInStructure(named: Identifier)
+        case protocolUsedAsConcreteType(named: Identifier)
     }
     
     public let kind: Kind
@@ -109,6 +110,14 @@ public struct SemanticAnalysisError: Hashable, Error {
     ) -> SemanticAnalysisError {
         SemanticAnalysisError(_kind: .functionWithNoBodyInStructure(named: name), at: location)
     }
+    
+    @inlinable
+    public static func protocolUsedAsConcreteType(
+        named name: Identifier,
+        at location: SourceLocation?
+    ) -> SemanticAnalysisError {
+        SemanticAnalysisError(_kind: .protocolUsedAsConcreteType(named: name), at: location)
+    }
 }
 
 extension SemanticAnalysisError: CustomStringConvertible {
@@ -138,6 +147,8 @@ extension SemanticAnalysisError: CustomStringConvertible {
             "Initializer with no body in structure"
         case let .functionWithNoBodyInStructure(named: name):
             "Function '\(name)' with no body in structure"
+        case let .protocolUsedAsConcreteType(named: name):
+            "Protocol '\(name)' used as concrete type"
         }
         return if let location {
             "\(kindDescription) at line \(location.line), column \(location.column) in \(location.path)"
