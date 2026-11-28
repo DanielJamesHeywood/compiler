@@ -10,7 +10,11 @@ internal var _syntacticStandardLibrary: SyntacticModule {
             isExternal: true,
             conformances: .identifier("Integer")
         ) {
-            SyntacticDeclaration.variable("value", accessLevel: .private, type: .integerPrimitive(bitWidth: 32))
+            SyntacticDeclaration.variable(
+                "value",
+                accessLevel: .private,
+                type: .integerPrimitive(bitWidth: 32)
+            )
             SyntacticDeclaration.initializer(
                 accessLevel: .public,
                 parameters: SyntacticParameter("literal", label: "_", type: .identifier("IntegerLiteral"))
@@ -32,20 +36,45 @@ internal var _syntacticStandardLibrary: SyntacticModule {
             accessLevel: .public,
             isExternal: true
         ) {
-            SyntacticDeclaration.variable("value", accessLevel: .private, type: .integerPrimitive(bitWidth: 64))
+            SyntacticDeclaration.variable(
+                "value",
+                accessLevel: .private,
+                type: .integerPrimitive(bitWidth: 64)
+            )
         }
-        SyntacticDeclaration.protocol("Integer", accessLevel: .public) {
+        SyntacticDeclaration.protocol(
+            "Integer",
+            accessLevel: .public
+        ) {
             SyntacticDeclaration.initializer(
                 accessLevel: .public,
                 parameters: SyntacticParameter("literal", label: "_", type: .identifier("IntegerLiteral"))
             )
         }
-        SyntacticDeclaration.structure("IntegerLiteral", accessLevel: .public) {
-            SyntacticDeclaration.structure("Words", accessLevel: .public) {
-                SyntacticDeclaration.constant("storage", accessLevel: .private, type: .bytePrimitive(bitWidth: 64))
-                SyntacticDeclaration.constant("count", accessLevel: .private, type: .identifier("UnsignedInteger64"))
+        SyntacticDeclaration.structure(
+            "IntegerLiteral",
+            accessLevel: .public
+        ) {
+            SyntacticDeclaration.structure(
+                "Words",
+                accessLevel: .public
+            ) {
+                SyntacticDeclaration.constant(
+                    "storage",
+                    accessLevel: .private,
+                    type: .bytePrimitive(bitWidth: 64)
+                )
+                SyntacticDeclaration.constant(
+                    "count",
+                    accessLevel: .private,
+                    type: .identifier("UnsignedInteger64")
+                )
             }
-            SyntacticDeclaration.constant("words", accessLevel: .private, type: .identifier("Words"))
+            SyntacticDeclaration.constant(
+                "words",
+                accessLevel: .private,
+                type: .member("Words", of: .identifier("IntegerLiteral"))
+            )
         }
     }
 }
