@@ -195,4 +195,20 @@ internal final class _ModuleAnalyzer {
     internal func _hasUnlabeledFunction(named name: Identifier) -> Bool {
         _unlabeledFunctionNames.contains(name)
     }
+    
+    @inlinable
+    internal func _protocolAnalyzer(named name: Identifier) -> _ProtocolAnalyzer? {
+        guard let _analyzer else {
+            preconditionFailure("The analyzer has been deallocated")
+        }
+        return _protocolAnalyzersForNames[name] ?? _analyzer._publicProtocolAnalyzersForNames[name]
+    }
+    
+    @inlinable
+    internal func _structureAnalyzer(named name: Identifier) -> _StructureAnalyzer? {
+        guard let _analyzer else {
+            preconditionFailure("The analyzer has been deallocated")
+        }
+        return _structureAnalyzersForNames[name] ?? _analyzer._publicStructureAnalyzersForNames[name]
+    }
 }
