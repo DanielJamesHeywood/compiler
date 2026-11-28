@@ -4,6 +4,7 @@ public struct SyntacticType: Sendable {
     
     public enum Kind: Hashable, Sendable {
         case identifier(Identifier)
+        indirect case member(Identifier, of: SyntacticType)
         case integerPrimitive(bitWidth: BitWidth)
         case bytePrimitive(bitWidth: BitWidth)
     }
@@ -19,19 +20,27 @@ public struct SyntacticType: Sendable {
     }
     
     @inlinable
-    public static func identifier(_ identifier: Identifier, at location: SourceLocation? = nil) -> SyntacticType {
-        SyntacticType(_kind: .identifier(identifier), at: location)
-    }
+    public static func identifier(
+        _ identifier: Identifier,
+        at location: SourceLocation? = nil
+    ) -> SyntacticType { SyntacticType(_kind: .identifier(identifier), at: location) }
     
     @inlinable
-    public static func integerPrimitive(bitWidth: BitWidth) -> SyntacticType {
-        SyntacticType(_kind: .integerPrimitive(bitWidth: bitWidth))
-    }
+    public static func member(
+        _ name: Identifier,
+        of base: SyntacticType,
+        at location: SourceLocation? = nil
+    ) -> SyntacticType { SyntacticType(_kind: .member(name, of: base), at: location) }
     
     @inlinable
-    public static func bytePrimitive(bitWidth: BitWidth) -> SyntacticType {
-        SyntacticType(_kind: .bytePrimitive(bitWidth: bitWidth))
-    }
+    public static func integerPrimitive(
+        bitWidth: BitWidth
+    ) -> SyntacticType { SyntacticType(_kind: .integerPrimitive(bitWidth: bitWidth)) }
+    
+    @inlinable
+    public static func bytePrimitive(
+        bitWidth: BitWidth
+    ) -> SyntacticType { SyntacticType(_kind: .bytePrimitive(bitWidth: bitWidth)) }
 }
 
 extension SyntacticType: Equatable {
