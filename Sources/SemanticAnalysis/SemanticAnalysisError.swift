@@ -13,6 +13,7 @@ public struct SemanticAnalysisError: Hashable, Error {
         case publicMemberDeclaredInPrivateStructure
         case nonExternalConstantWithNoInitialValue(named: Identifier)
         case nonExternalVariableWithNoInitialValue(named: Identifier)
+        case nonExternalFunctionWithNoBody(named: Identifier)
     }
     
     public let kind: Kind
@@ -83,6 +84,14 @@ public struct SemanticAnalysisError: Hashable, Error {
     ) -> SemanticAnalysisError {
         SemanticAnalysisError(_kind: .nonExternalVariableWithNoInitialValue(named: name), at: location)
     }
+    
+    @inlinable
+    public static func nonExternalFunctionWithNoBody(
+        named name: Identifier,
+        at location: SourceLocation?
+    ) -> SemanticAnalysisError {
+        SemanticAnalysisError(_kind: .nonExternalFunctionWithNoBody(named: name), at: location)
+    }
 }
 
 extension SemanticAnalysisError: CustomStringConvertible {
@@ -106,6 +115,8 @@ extension SemanticAnalysisError: CustomStringConvertible {
             "Non-external variable '\(name)' with no initial value"
         case let .nonExternalVariableWithNoInitialValue(named: name):
             "Non-external variable '\(name)' with no initial value"
+        case let .nonExternalFunctionWithNoBody(named: name):
+            "Non-external function '\(name)' with no body"
         }
         return if let location {
             "\(kindDescription) at line \(location.line), column \(location.column) in \(location.path)"

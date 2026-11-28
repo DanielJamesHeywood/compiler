@@ -18,7 +18,7 @@ internal final class _FunctionAnalyzer {
         for syntacticFunction: SyntacticDeclaration,
         in container: _Container
     ) throws(SemanticAnalysisError) {
-        guard case let .function(_, isExternal, _, _, body) = syntacticFunction.kind else {
+        guard case let .function(name, isExternal, _, _, body) = syntacticFunction.kind else {
             preconditionFailure("The declaration is not a function declaration")
         }
         if let syntacticContainer = container._syntacticDeclaration {
@@ -35,6 +35,8 @@ internal final class _FunctionAnalyzer {
                     preconditionFailure("The function is not declared in a protocol or structure")
                 }
             }
+        } else if !isExternal, body == nil {
+            throw .nonExternalFunctionWithNoBody(named: name, at: syntacticFunction.location)
         }
         self._syntacticFunction = syntacticFunction
         self._container = container
