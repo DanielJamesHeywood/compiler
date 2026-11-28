@@ -7,10 +7,10 @@ public struct SemanticAnalysisError: Hashable, Error {
     public enum Kind: Hashable, Sendable {
         case invalidRedeclaration(of: Identifier)
         case topLevelInitializer
-        case publicMemberDeclaredInPrivateProtocol
-        case publicMemberDeclaredInPrivateStructure
         case typeDeclaredInProtocol
         case externalMemberDeclaration
+        case publicMemberDeclaredInPrivateProtocol
+        case publicMemberDeclaredInPrivateStructure
     }
     
     public let kind: Kind
@@ -35,16 +35,6 @@ public struct SemanticAnalysisError: Hashable, Error {
     ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .topLevelInitializer, at: location) }
     
     @inlinable
-    public static func publicMemberDeclaredInPrivateProtocol(
-        at location: SourceLocation?
-    ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .publicMemberDeclaredInPrivateProtocol, at: location) }
-    
-    @inlinable
-    public static func publicMemberDeclaredInPrivateStructure(
-        at location: SourceLocation?
-    ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .publicMemberDeclaredInPrivateStructure, at: location) }
-    
-    @inlinable
     public static func typeDeclaredInProtocol(
         at location: SourceLocation?
     ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .typeDeclaredInProtocol, at: location) }
@@ -53,6 +43,16 @@ public struct SemanticAnalysisError: Hashable, Error {
     public static func externalMemberDeclaration(
         at location: SourceLocation?
     ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .externalMemberDeclaration, at: location) }
+    
+    @inlinable
+    public static func publicMemberDeclaredInPrivateProtocol(
+        at location: SourceLocation?
+    ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .publicMemberDeclaredInPrivateProtocol, at: location) }
+    
+    @inlinable
+    public static func publicMemberDeclaredInPrivateStructure(
+        at location: SourceLocation?
+    ) -> SemanticAnalysisError { SemanticAnalysisError(_kind: .publicMemberDeclaredInPrivateStructure, at: location) }
 }
 
 extension SemanticAnalysisError: CustomStringConvertible {
@@ -64,14 +64,14 @@ extension SemanticAnalysisError: CustomStringConvertible {
             "Invalid redeclaration of '\(name)'"
         case .topLevelInitializer:
             "Top-level initializer"
-        case .publicMemberDeclaredInPrivateProtocol:
-            "Public member declared in private protocol"
-        case .publicMemberDeclaredInPrivateStructure:
-            "Public member declared in private structure"
         case .typeDeclaredInProtocol:
             "Type declared in protocol"
         case .externalMemberDeclaration:
             "External member declaration"
+        case .publicMemberDeclaredInPrivateProtocol:
+            "Public member declared in private protocol"
+        case .publicMemberDeclaredInPrivateStructure:
+            "Public member declared in private structure"
         }
         return if let location {
             "\(kindDescription) at line \(location.line), column \(location.column) in \(location.path)"
