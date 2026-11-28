@@ -202,7 +202,12 @@ internal final class _ModuleAnalyzer {
     ) throws(SemanticAnalysisError) -> _StructureAnalyzer {
         switch syntacticType.kind {
         case let .identifier(name):
-            fatalError()
+            guard let structureAnalyzer = _structureAnalyzer(named: name) else {
+                throw _protocolAnalyzer(named: name) != nil ?
+                    .protocolUsedAsConcreteType(named: name, at: syntacticType.location) :
+                    .undeclaredIdentifier(name, at: syntacticType.location)
+            }
+            return structureAnalyzer
         case let .member(name, of: syntacticBase):
             fatalError()
         default:
