@@ -197,6 +197,20 @@ internal final class _ModuleAnalyzer {
     }
     
     @inlinable
+    internal func _structureAnalyzer(
+        for syntacticType: SyntacticType
+    ) throws(SemanticAnalysisError) -> _StructureAnalyzer {
+        switch syntacticType.kind {
+        case let .identifier(name):
+            fatalError()
+        case let .member(name, of: syntacticBase):
+            fatalError()
+        default:
+            preconditionFailure("The type is primitive")
+        }
+    }
+    
+    @inlinable
     internal func _protocolAnalyzer(named name: Identifier) -> _ProtocolAnalyzer? {
         guard let _analyzer else {
             preconditionFailure("The analyzer has been deallocated")
