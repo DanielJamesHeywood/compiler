@@ -8,7 +8,7 @@ public struct SemanticExpression {
         case variable(SemanticVariable)
         case parameter(SemanticParameter)
         case `self`
-        case call(toInitializers: [Weak<SemanticInitializer>], passing: [SemanticArgument])
+        case call(toInitializerFrom: SemanticInitializerSet, passing: [SemanticArgument])
         indirect case property(SemanticProperty, of: SemanticExpression)
         case structurePrimitive(Weak<SemanticStructure>, propertyValues: [SemanticExpression])
         case integerPrimitive(words: [UInt64], bitWidth: BitWidth)
@@ -72,7 +72,7 @@ public struct SemanticExpression {
     
     @inlinable
     public static func call(
-        toInitializers initializers: [SemanticInitializer],
+        toInitializerFrom set: SemanticInitializerSet,
         passing arguments: [SemanticArgument],
         at location: SourceLocation?
     ) -> SemanticExpression {
@@ -82,7 +82,7 @@ public struct SemanticExpression {
             "The initializers do not all have exactly \(arguments.count) parameters"
         )
         return SemanticExpression(
-            _kind: .call(toInitializers: initializers.map { initializer in Weak(initializer) }, passing: arguments),
+            _kind: .call(toInitializerFrom: set, passing: arguments),
             at: location
         )
     }
