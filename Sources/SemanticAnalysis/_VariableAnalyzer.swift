@@ -13,6 +13,9 @@ internal final class _VariableAnalyzer {
     @usableFromInline
     internal var _semanticVariable: SemanticVariable?
     
+    @usableFromInline
+    internal var _isDefiningSemanticVariable = false
+    
     @inlinable
     internal init(
         for syntacticVariable: SyntacticDeclaration,

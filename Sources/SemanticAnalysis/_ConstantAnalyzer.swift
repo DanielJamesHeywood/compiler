@@ -13,6 +13,9 @@ internal final class _ConstantAnalyzer {
     @usableFromInline
     internal var _semanticConstant: SemanticConstant?
     
+    @usableFromInline
+    internal var _isDefiningSemanticConstant = false
+    
     @inlinable
     internal init(
         for syntacticConstant: SyntacticDeclaration,
