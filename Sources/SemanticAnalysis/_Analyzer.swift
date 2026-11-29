@@ -67,7 +67,8 @@ internal final class _Analyzer {
     internal func takeSemanticVariables() -> [SemanticVariable] { [] }
     
     @inlinable
-    internal func takeSemanticFunctions() -> [SemanticFunction] { [] }
+    internal func analyzeDeclarations() throws(SemanticAnalysisError) {
+    }
     
     @inlinable
     internal func _insertExternalName(_ name: Identifier, at location: SourceLocation?) throws(SemanticAnalysisError) {
