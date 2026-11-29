@@ -241,42 +241,38 @@ internal final class _LLVMModuleGenerator {
     
     @inlinable
     internal func _index(for property: SemanticProperty) -> Int {
-        if let index = _indicesForProperties[property] {
-            return index
-        }
-        guard let structure = property.containingStructure else {
-            preconditionFailure("The property \"\(property.name)\" is not a member of a structure")
-        }
-        for (index, property) in structure.properties.enumerated() {
-            _indicesForProperties[property] = index
+        if _indicesForProperties[property] == nil {
+            guard let structure = property.containingStructure else {
+                preconditionFailure("The property \"\(property.name)\" is not a member of a structure")
+            }
+            for (index, property) in structure.properties.enumerated() {
+                _indicesForProperties[property] = index
+            }
         }
         return _indicesForProperties[property].unsafelyUnwrapped
     }
     
     @inlinable
     internal func _llvmGlobalVariable(for constant: SemanticConstant) -> LLVMGlobalVariable {
-        if let llvmGlobalVariable = _llvmGlobalVariablesForConstants[constant] {
-            return llvmGlobalVariable
+        if _llvmGlobalVariablesForConstants[constant] == nil {
+            defineLLVMGlobalVariable(for: constant)
         }
-        defineLLVMGlobalVariable(for: constant)
         return _llvmGlobalVariablesForConstants[constant].unsafelyUnwrapped
     }
     
     @inlinable
     internal func _llvmGlobalVariable(for variable: SemanticVariable) -> LLVMGlobalVariable {
-        if let llvmGlobalVariable = _llvmGlobalVariablesForVariables[variable] {
-            return llvmGlobalVariable
+        if _llvmGlobalVariablesForVariables[variable] == nil {
+            defineLLVMGlobalVariable(for: variable)
         }
-        defineLLVMGlobalVariable(for: variable)
         return _llvmGlobalVariablesForVariables[variable].unsafelyUnwrapped
     }
     
     @inlinable
     internal func _llvmFunction(for initializer: SemanticInitializer) -> LLVMFunction {
-        if let llvmFunction = _llvmFunctionsForInitializers[initializer] {
-            return llvmFunction
+        if _llvmFunctionsForInitializers[initializer] == nil {
+            defineLLVMFunction(for: initializer)
         }
-        defineLLVMFunction(for: initializer)
         return _llvmFunctionsForInitializers[initializer].unsafelyUnwrapped
     }
     
