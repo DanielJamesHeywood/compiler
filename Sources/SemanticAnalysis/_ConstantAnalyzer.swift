@@ -61,7 +61,7 @@ internal final class _ConstantAnalyzer {
         }
         precondition(_semanticConstant == nil, "The constant \"\(name)\" is already defined")
         guard !_isDefiningConstant else {
-            throw <#T##SemanticAnalysisError#>
+            throw .circularInitialValue(at: initialValue?.location)
         }
         _isDefiningConstant = true
         defer {

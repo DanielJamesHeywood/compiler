@@ -61,7 +61,7 @@ internal final class _VariableAnalyzer {
         }
         precondition(_semanticVariable == nil, "The variable \"\(name)\" is already defined")
         guard !_isDefiningVariable else {
-            throw <#T##SemanticAnalysisError#>
+            throw .circularInitialValue(at: initialValue?.location)
         }
         _isDefiningVariable = true
         defer {
