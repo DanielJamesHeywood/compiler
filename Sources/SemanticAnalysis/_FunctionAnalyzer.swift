@@ -85,5 +85,8 @@ internal final class _FunctionAnalyzer {
     
     @inlinable
     internal func defineSemanticFunction() throws(SemanticAnalysisError) {
+        if _semanticFunction == nil {
+            try declareSemanticFunction()
+        }
     }
 }

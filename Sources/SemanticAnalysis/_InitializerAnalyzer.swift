@@ -69,5 +69,8 @@ internal final class _InitializerAnalyzer {
     
     @inlinable
     internal func defineSemanticInitializer() throws(SemanticAnalysisError) {
+        if _semanticInitializer == nil {
+            try declareSemanticInitializer()
+        }
     }
 }
