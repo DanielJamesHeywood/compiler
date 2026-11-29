@@ -73,6 +73,10 @@ internal final class _LLVMFunctionGenerator {
             guard let structure = initializer.containingStructure else {
                 preconditionFailure("The initializer is not a member of a structure")
             }
+            precondition(
+                structure.properties.allSatisfy { property in property.initialValue == nil },
+                "The structure \"\(structure.name)\" has a property with an initial value"
+            )
             _llvmValueForSelf = LLVMPoisonValue(type: _moduleGenerator._llvmStructureType(for: structure))
             for (index, parameter) in initializer.parameters.enumerated() {
                 _llvmArgumentsForParameters[parameter] = llvmFunction.argument(at: index)

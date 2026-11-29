@@ -155,10 +155,6 @@ internal final class _LLVMModuleGenerator {
                 !structuresBeingLowered.contains(structure),
                 "The structure \"\(structure.name)\" recursively contains itself"
             )
-            precondition(
-                structure.properties.allSatisfy { property in property.initialValue == nil },
-                "The structure \"\(structure.name)\" has a property with an initial value"
-            )
             structuresBeingLowered.insert(structure)
             let llvmStructureType = LLVMStructureType(
                 elementTypes: structure.properties.map { property in
