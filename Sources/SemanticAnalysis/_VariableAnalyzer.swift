@@ -26,6 +26,9 @@ internal final class _VariableAnalyzer {
             guard !isExternal else {
                 throw .externalMemberDeclaration(at: declaration.location)
             }
+            if case .protocol = syntacticContainer.kind, initialValue != nil {
+                throw .initialValueDeclaredInProtocol(at: declaration.location)
+            }
             if syntacticContainer.accessLevel == .private, declaration.accessLevel == .public {
                 throw switch syntacticContainer.kind {
                 case .protocol:
