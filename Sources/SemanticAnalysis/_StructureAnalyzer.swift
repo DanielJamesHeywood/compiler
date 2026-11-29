@@ -107,15 +107,20 @@ internal final class _StructureAnalyzer {
     
     @inlinable
     internal func declareSemanticStructure() throws(SemanticAnalysisError) {
-        guard case let .structure(name, isExternal, _, _) = _syntacticStructure.kind else {
+        guard case let .structure(name, isExternal, syntacticConformances, _) = _syntacticStructure.kind else {
             preconditionFailure("The declaration is not a structure")
+        }
+        guard let _moduleAnalyzer else {
+            preconditionFailure("The module analyzer has been deallocated")
         }
         precondition(_semanticStructure == nil, "The structure \"\(name)\" is already defined")
         _semanticStructure = SemanticStructure(
             name,
             accessLevel: _syntacticStructure.accessLevel,
             isExternal: isExternal,
-            conformances: <#T##[SemanticProtocol]#>,
+            conformances: try syntacticConformances.map { syntacticConformance in
+                try _moduleAnalyzer._semanticProtocol(for: syntacticConformance)
+            },
             at: _syntacticStructure.location
         )
     }

@@ -70,14 +70,19 @@ internal final class _ProtocolAnalyzer {
     
     @inlinable
     internal func declareSemanticProtocol() throws(SemanticAnalysisError) {
-        guard case let .protocol(name, _, _) = _syntacticProtocol.kind else {
+        guard case let .protocol(name, syntacticConformances, _) = _syntacticProtocol.kind else {
             preconditionFailure("The declaration is not a protocol")
+        }
+        guard let _moduleAnalyzer else {
+            preconditionFailure("The module analyzer has been deallocated")
         }
         precondition(_semanticProtocol == nil, "The protocol \"\(name)\" is already defined")
         _semanticProtocol = SemanticProtocol(
             name,
             accessLevel: _syntacticProtocol.accessLevel,
-            conformances: <#T##[SemanticProtocol]#>,
+            conformances: try syntacticConformances.map { syntacticConformance in
+                try _moduleAnalyzer._semanticProtocol(for: syntacticConformance)
+            },
             at: _syntacticProtocol.location
         )
     }
