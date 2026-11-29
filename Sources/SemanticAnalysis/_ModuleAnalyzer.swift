@@ -354,4 +354,20 @@ internal final class _ModuleAnalyzer {
         }
         return _structureAnalyzersForNames[name] ?? _analyzer._publicStructureAnalyzersForNames[name]
     }
+    
+    @inlinable
+    internal func _constantAnalyzer(named name: Identifier) -> _ConstantAnalyzer? {
+        guard let _analyzer else {
+            preconditionFailure("The analyzer has been deallocated")
+        }
+        return _constantAnalyzersForNames[name] ?? _analyzer._publicConstantAnalyzersForNames[name]
+    }
+    
+    @inlinable
+    internal func _variableAnalyzer(named name: Identifier) -> _VariableAnalyzer? {
+        guard let _analyzer else {
+            preconditionFailure("The analyzer has been deallocated")
+        }
+        return _variableAnalyzersForNames[name] ?? _analyzer._publicVariableAnalyzersForNames[name]
+    }
 }
