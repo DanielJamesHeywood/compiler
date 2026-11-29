@@ -2,6 +2,7 @@ import OrderedCollections
 
 import Tokens
 import Syntax
+import Semantics
 
 @usableFromInline
 internal final class _ModuleAnalyzer {
@@ -163,6 +164,22 @@ internal final class _ModuleAnalyzer {
                     try _analyzer._insertExternalName(name, at: declaration.location)
                 }
             }
+        }
+    }
+    
+    @inlinable
+    internal func _semanticType(for syntacticType: SyntacticType) throws(SemanticAnalysisError) -> SemanticType {
+        switch syntacticType.kind {
+        case .identifier, .member:
+            let structureAnalyzer = try _structureAnalyzer(for: syntacticType)
+            if structureAnalyzer._semanticStructure == nil {
+                try structureAnalyzer.declareSemanticStructure()
+            }
+            return .structure(structureAnalyzer._semanticStructure.unsafelyUnwrapped, at: syntacticType.location)
+        case let .integerPrimitive(bitWidth):
+            return .integerPrimitive(bitWidth: bitWidth, at: syntacticType.location)
+        case let .bytePrimitive(bitWidth):
+            return .bytePrimitive(bitWidth: bitWidth, at: syntacticType.location)
         }
     }
     
