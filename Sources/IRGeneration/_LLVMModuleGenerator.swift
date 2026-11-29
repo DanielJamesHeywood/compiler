@@ -129,6 +129,8 @@ internal final class _LLVMModuleGenerator {
             preconditionFailure("The LLVM module has been taken")
         }
         switch type.kind {
+        case .protocol:
+            preconditionFailure("The type is a protocol")
         case let .structure(weakStructure):
             guard let structure = weakStructure.object else {
                 preconditionFailure("The structure has been deallocated")
@@ -159,6 +161,8 @@ internal final class _LLVMModuleGenerator {
             let llvmStructureType = LLVMStructureType(
                 elementTypes: structure.properties.map { property in
                     switch property.type.kind {
+                    case .protocol:
+                        preconditionFailure("The type is a protocol")
                     case let .structure(weakStructure):
                         guard let structure = weakStructure.object else {
                             preconditionFailure("The structure has been deallocated")

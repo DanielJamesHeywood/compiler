@@ -255,22 +255,12 @@ internal final class _LLVMFunctionGenerator {
                 preconditionFailure("The declaration is not a member of a structure")
             }
             return llvmValue
-        case let .call(toInitializers: weakInitializers, passing: arguments):
-            precondition(weakInitializers.count == 1, "Expected exactly 1 initializer, but got \(weakInitializers.count)")
-            guard let initializer = weakInitializers[0].object else {
-                preconditionFailure("The initializer has been deallocated")
-            }
-            precondition(
-                arguments.elementsEqual(
-                    initializer.parameters,
-                    by: { argument, parameter in _type(of: argument) == parameter.type }
-                ),
-                "The types of the arguments and parameters do not match"
-            )
+        case let .call(toInitializerFrom: set, passing: arguments):
+            precondition(set.count == 1, "Expected exactly 1 initializer, but got \(set.count)")
             return _llvmBuilder.buildCall(
-                to: _moduleGenerator._llvmFunction(for: initializer),
-                ofType: _moduleGenerator._llvmFunctionType(for: initializer),
-                passing: arguments.map { argument in _llvmValue(for: argument) }
+                to: _moduleGenerator._llvmFunction(for: set[0]),
+                ofType: _moduleGenerator._llvmFunctionType(for: set[0]),
+                passing: _llvmValues(passing: arguments, for: set[0].parameters)
             )
         case let .property(property, of: base):
             guard let structure = property.containingStructure else {
@@ -320,6 +310,11 @@ internal final class _LLVMFunctionGenerator {
     }
     
     @inlinable
+    internal func _llvmValues(passing arguments: [SemanticArgument], for parameters: [SemanticParameter]) -> [LLVMValue] {
+        
+    }
+    
+    @inlinable
     internal func _type(of expression: SemanticExpression) -> SemanticType {
         switch expression.kind {
         case let .constant(constant):
@@ -339,12 +334,9 @@ internal final class _LLVMFunctionGenerator {
                 preconditionFailure("The declaration is not a member of a structure")
             }
             return .structure(structure)
-        case let .call(toInitializers: weakInitializers, _):
-            precondition(weakInitializers.count == 1, "Expected exactly 1 initializer, but got \(weakInitializers.count)")
-            guard let initializer = weakInitializers[0].object else {
-                preconditionFailure("The initializer has been deallocated")
-            }
-            guard let structure = initializer.containingStructure else {
+        case let .call(toInitializerFrom: set, _):
+            precondition(set.count == 1, "Expected exactly 1 initializer, but got \(set.count)")
+            guard let structure = set[0].containingStructure else {
                 preconditionFailure("The initializer is not a member of a structure")
             }
             return .structure(structure)
