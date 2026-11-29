@@ -8,7 +8,7 @@ public struct SemanticExpression {
         case variable(SemanticVariable)
         case parameter(SemanticParameter)
         case `self`
-        case call(toInitializers: [Weak<SemanticInitializer>], passing: [SemanticExpression])
+        case call(toInitializers: [Weak<SemanticInitializer>], passing: [SemanticArgument])
         indirect case property(SemanticProperty, of: SemanticExpression)
         case structurePrimitive(Weak<SemanticStructure>, propertyValues: [SemanticExpression])
         case integerPrimitive(words: [UInt64], bitWidth: BitWidth)
@@ -73,7 +73,7 @@ public struct SemanticExpression {
     @inlinable
     public static func call(
         toInitializers initializers: [SemanticInitializer],
-        passing arguments: [SemanticExpression],
+        passing arguments: [SemanticArgument],
         at location: SourceLocation?
     ) -> SemanticExpression {
         precondition(!initializers.isEmpty, "The call has no initializers")
