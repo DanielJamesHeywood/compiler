@@ -73,7 +73,7 @@ internal final class _FunctionAnalyzer {
     @inlinable
     internal func declareSemanticFunction() throws(SemanticAnalysisError) {
         guard case let .function(name, isExternal, _, _, _) = _syntacticFunction.kind else {
-            preconditionFailure("The declaration is not a function")
+            preconditionFailure("The declaration is not a function declaration")
         }
         precondition(_semanticFunction == nil, "The function \"\(name)\" is already declared")
         _semanticFunction = SemanticFunction(

@@ -108,7 +108,7 @@ internal final class _StructureAnalyzer {
     @inlinable
     internal func declareSemanticStructure() throws(SemanticAnalysisError) {
         guard case let .structure(name, isExternal, syntacticConformances, _) = _syntacticStructure.kind else {
-            preconditionFailure("The declaration is not a structure")
+            preconditionFailure("The declaration is not a structure declaration")
         }
         guard let _moduleAnalyzer else {
             preconditionFailure("The module analyzer has been deallocated")
