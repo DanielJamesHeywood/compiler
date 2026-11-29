@@ -28,6 +28,16 @@ extension SemanticProperty {
     }
     
     @inlinable
+    public var initialValue: SemanticExpression? {
+        switch self {
+        case let .constant(constant):
+            constant.initialValue
+        case let .variable(variable):
+            variable.initialValue
+        }
+    }
+    
+    @inlinable
     public var containingStructure: SemanticStructure? {
         guard case let .structure(weakStructure) = _container else {
             return nil
