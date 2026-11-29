@@ -43,7 +43,7 @@ internal final class _StructureAnalyzer {
     @inlinable
     internal init(for declaration: SyntacticDeclaration, in moduleAnalyzer: _ModuleAnalyzer) {
         guard case .structure = declaration.kind else {
-            preconditionFailure("The declaration is not a structure declaration")
+            preconditionFailure("The declaration is not a structure")
         }
         self._syntacticStructure = declaration
         self._moduleAnalyzer = moduleAnalyzer
@@ -52,7 +52,7 @@ internal final class _StructureAnalyzer {
     @inlinable
     internal func registerDeclarations() throws(SemanticAnalysisError) {
         guard case let .structure(_, _, _, members) = _syntacticStructure.kind else {
-            preconditionFailure("The declaration is not a structure declaration")
+            preconditionFailure("The declaration is not a structure")
         }
         guard let _moduleAnalyzer else {
             preconditionFailure("The module analyzer has been deallocated")
@@ -108,7 +108,7 @@ internal final class _StructureAnalyzer {
     @inlinable
     internal func declareSemanticStructure() throws(SemanticAnalysisError) {
         guard case let .structure(name, isExternal, conformances, _) = _syntacticStructure.kind else {
-            preconditionFailure("The declaration is not a structure declaration")
+            preconditionFailure("The declaration is not a structure")
         }
         guard let _moduleAnalyzer else {
             preconditionFailure("The module analyzer has been deallocated")

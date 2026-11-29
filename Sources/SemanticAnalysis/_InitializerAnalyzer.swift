@@ -16,7 +16,7 @@ internal final class _InitializerAnalyzer {
     @inlinable
     internal init(for declaration: SyntacticDeclaration, in container: _Container) throws(SemanticAnalysisError) {
         guard case let .initializer(_, body) = declaration.kind else {
-            preconditionFailure("The declaration is not an initializer declaration")
+            preconditionFailure("The declaration is not an initializer")
         }
         guard let syntacticContainer = container.syntacticDeclaration else {
             preconditionFailure("The initializer is declared in a module")
@@ -57,7 +57,7 @@ internal final class _InitializerAnalyzer {
     @inlinable
     internal func declareSemanticInitializer() throws(SemanticAnalysisError) {
         guard case let .initializer(parameters, _) = _syntacticInitializer.kind else {
-            preconditionFailure("The declaration is not an initializer declaration")
+            preconditionFailure("The declaration is not an initializer")
         }
         precondition(_semanticInitializer == nil, "The initializer is already declared")
         _semanticInitializer = SemanticInitializer(

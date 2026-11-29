@@ -34,7 +34,7 @@ internal final class _ProtocolAnalyzer {
     @inlinable
     internal init(for declaration: SyntacticDeclaration, in moduleAnalyzer: _ModuleAnalyzer) {
         guard case .protocol = declaration.kind else {
-            preconditionFailure("The declaration is not a protocol declaration")
+            preconditionFailure("The declaration is not a protocol")
         }
         self._syntacticProtocol = declaration
         self._moduleAnalyzer = moduleAnalyzer
@@ -43,7 +43,7 @@ internal final class _ProtocolAnalyzer {
     @inlinable
     internal func registerDeclarations() throws(SemanticAnalysisError) {
         guard case let .protocol(_, _, members) = _syntacticProtocol.kind else {
-            preconditionFailure("The declaration is not a protocol declaration")
+            preconditionFailure("The declaration is not a protocol")
         }
         for member in members {
             switch member.kind {
@@ -71,7 +71,7 @@ internal final class _ProtocolAnalyzer {
     @inlinable
     internal func declareSemanticProtocol() throws(SemanticAnalysisError) {
         guard case let .protocol(name, conformances, _) = _syntacticProtocol.kind else {
-            preconditionFailure("The declaration is not a protocol declaration")
+            preconditionFailure("The declaration is not a protocol")
         }
         guard let _moduleAnalyzer else {
             preconditionFailure("The module analyzer has been deallocated")

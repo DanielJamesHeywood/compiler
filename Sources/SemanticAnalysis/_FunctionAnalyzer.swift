@@ -17,7 +17,7 @@ internal final class _FunctionAnalyzer {
     @inlinable
     internal init(for declaration: SyntacticDeclaration, in container: _Container) throws(SemanticAnalysisError) {
         guard case let .function(name, isExternal, _, _, body) = declaration.kind else {
-            preconditionFailure("The declaration is not a function declaration")
+            preconditionFailure("The declaration is not a function")
         }
         if let syntacticContainer = container.syntacticDeclaration {
             guard !isExternal else {
@@ -70,7 +70,7 @@ internal final class _FunctionAnalyzer {
     @inlinable
     internal func declareSemanticFunction() throws(SemanticAnalysisError) {
         guard case let .function(name, isExternal, parameters, returnType, _) = _syntacticFunction.kind else {
-            preconditionFailure("The declaration is not a function declaration")
+            preconditionFailure("The declaration is not a function")
         }
         precondition(_semanticFunction == nil, "The function \"\(name)\" is already declared")
         _semanticFunction = SemanticFunction(
