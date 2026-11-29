@@ -78,7 +78,7 @@ internal final class _ProtocolAnalyzer {
         }
         precondition(_semanticProtocol == nil, "The protocol \"\(name)\" is already declared")
         guard !_isDeclaringProtocol else {
-            throw <#T##SemanticAnalysisError#>
+            throw .circularConformance(toProtocolNamed: name, at: _syntacticProtocol.location)
         }
         _isDeclaringProtocol = true
         defer {
