@@ -1,3 +1,4 @@
+import Tokens
 import Syntax
 import Semantics
 
@@ -58,6 +59,7 @@ internal final class _VariableAnalyzer {
         guard case let .variable(name, isExternal, syntacticType, syntacticInitialValue) = _syntacticVariable.kind else {
             preconditionFailure("The declaration is not a variable")
         }
+        precondition(_semanticVariable == nil, "The variable \"\(name)\" is already defined")
         guard !_isDefiningVariable else {
             throw <#T##SemanticAnalysisError#>
         }
