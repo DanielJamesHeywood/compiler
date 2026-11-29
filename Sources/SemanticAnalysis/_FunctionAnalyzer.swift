@@ -82,4 +82,8 @@ internal final class _FunctionAnalyzer {
             at: _syntacticFunction.location
         )
     }
+    
+    @inlinable
+    internal func defineSemanticFunction() throws(SemanticAnalysisError) {
+    }
 }

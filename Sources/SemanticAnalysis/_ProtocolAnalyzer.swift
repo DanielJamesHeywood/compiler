@@ -101,10 +101,10 @@ internal final class _ProtocolAnalyzer {
             try propertyAnalyzer.defineSemanticProperty()
         }
         for initializerAnalyzer in _initializerAnalyzers {
-            try initializerAnalyzer.declareSemanticInitializer()
+            try initializerAnalyzer.defineSemanticInitializer()
         }
         for functionAnalyzer in _functionAnalyzers {
-            try functionAnalyzer.declareSemanticFunction()
+            try functionAnalyzer.defineSemanticFunction()
         }
         _semanticProtocol.unsafelyUnwrapped.properties = _propertyAnalyzersForNames.values.map { propertyAnalyzer in
             propertyAnalyzer._semanticProperty.unsafelyUnwrapped

@@ -135,10 +135,10 @@ internal final class _StructureAnalyzer {
             try propertyAnalyzer.defineSemanticProperty()
         }
         for initializerAnalyzer in _initializerAnalyzers {
-            try initializerAnalyzer.declareSemanticInitializer()
+            try initializerAnalyzer.defineSemanticInitializer()
         }
         for functionAnalyzer in _functionAnalyzers {
-            try functionAnalyzer.declareSemanticFunction()
+            try functionAnalyzer.defineSemanticFunction()
         }
         _semanticStructure.unsafelyUnwrapped.protocols = _protocolAnalyzersForNames.values.map { protocolAnalyzer in
             protocolAnalyzer._semanticProtocol.unsafelyUnwrapped
