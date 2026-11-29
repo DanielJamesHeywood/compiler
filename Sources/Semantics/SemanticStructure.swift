@@ -9,10 +9,9 @@ public final class SemanticStructure {
     
     public let isExternal: Bool
     
-    public let location: SourceLocation?
+    public let conformances: [SemanticType]
     
-    @usableFromInline
-    internal let _conformances: [Weak<SemanticProtocol>]
+    public let location: SourceLocation?
     
     @usableFromInline
     internal var _protocols = [] as [SemanticProtocol]
@@ -37,24 +36,14 @@ public final class SemanticStructure {
         _ name: Identifier,
         accessLevel: AccessLevel,
         isExternal: Bool,
-        conformances: [SemanticProtocol],
+        conformances: [SemanticType],
         at location: SourceLocation?
     ) {
         self.name = name
         self.accessLevel = accessLevel
         self.isExternal = isExternal
-        self._conformances = conformances.map { conformance in Weak(conformance) }
+        self.conformances = conformances
         self.location = location
-    }
-    
-    @inlinable
-    public var conformances: [SemanticProtocol] {
-        _conformances.map { weakConformance in
-            guard let conformance = weakConformance.object else {
-                preconditionFailure("The protocol has been deallocated")
-            }
-            return conformance
-        }
     }
     
     @inlinable

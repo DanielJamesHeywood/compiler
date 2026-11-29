@@ -4,6 +4,7 @@ import Syntax
 public struct SemanticType {
     
     public enum Kind: Hashable {
+        case `protocol`(Weak<SemanticProtocol>)
         case structure(Weak<SemanticStructure>)
         case integerPrimitive(bitWidth: BitWidth)
         case bytePrimitive(bitWidth: BitWidth)
@@ -17,6 +18,11 @@ public struct SemanticType {
     internal init(_kind: Kind, at location: SourceLocation?) {
         self.kind = _kind
         self.location = location
+    }
+    
+    @inlinable
+    public static func `protocol`(_ protocol: SemanticProtocol, at location: SourceLocation? = nil) {
+        SemanticType(_kind: .protocol(Weak(`protocol`)), at: location)
     }
     
     @inlinable
