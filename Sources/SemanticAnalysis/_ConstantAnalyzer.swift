@@ -68,12 +68,15 @@ internal final class _ConstantAnalyzer {
             _isDefiningConstant = false
         }
         let semanticType = try _container.moduleAnalyzer._semanticType(for: type)
+        let semanticInitialValue = if let initialValue {
+            try _container.moduleAnalyzer._semanticExpression(for: initialValue)
+        } else { nil as SemanticExpression? }
         _semanticConstant = SemanticConstant(
             name,
             accessLevel: _syntacticConstant.accessLevel,
             isExternal: isExternal,
             type: semanticType,
-            initialValue: <#T##SemanticExpression?#>,
+            initialValue: semanticInitialValue,
             at: _syntacticConstant.location
         )
     }

@@ -216,6 +216,26 @@ internal final class _ModuleAnalyzer {
     }
     
     @inlinable
+    internal func _semanticExpression(
+        for expression: SyntacticExpression
+    ) throws(SemanticAnalysisError) -> SemanticExpression {
+        switch expression.kind {
+        case let .identifier(identifier):
+            fatalError()
+        case .self:
+            fatalError()
+        case let .integerLiteral(literal):
+            fatalError()
+        case let .member(name, of: base):
+            fatalError()
+        case let .primitiveTruncation(of: value, to: type):
+            fatalError()
+        case let .primitiveBitCast(of: value, to: type):
+            fatalError()
+        }
+    }
+    
+    @inlinable
     internal func _semanticProtocol(
         for type: SyntacticType
     ) throws(SemanticAnalysisError) -> SemanticProtocol {
@@ -263,11 +283,15 @@ internal final class _ModuleAnalyzer {
     internal func _semanticParameter(
         for parameter: SyntacticParameter
     ) throws(SemanticAnalysisError) -> SemanticParameter {
-        SemanticParameter(
+        let semanticType = try _semanticType(for: parameter.type)
+        let semanticDefaultValue = if let defaultValue = parameter.defaultValue {
+            try _semanticExpression(for: defaultValue)
+        } else { nil as SemanticExpression? }
+        return SemanticParameter(
             parameter.name,
             label: parameter.label,
-            type: try _semanticType(for: parameter.type),
-            defaultValue: <#T##SemanticExpression?#>,
+            type: semanticType,
+            defaultValue: semanticDefaultValue,
             at: parameter.location
         )
     }
