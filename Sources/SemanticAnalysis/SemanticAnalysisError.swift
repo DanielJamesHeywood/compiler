@@ -11,6 +11,7 @@ public struct SemanticAnalysisError: Hashable, Error {
         case externalMemberDeclaration
         case publicMemberDeclaredInPrivateProtocol
         case publicMemberDeclaredInPrivateStructure
+        case initialValueDeclaredInProtocol(named: Identifier)
         case nonExternalConstantWithNoInitialValue(named: Identifier)
         case nonExternalVariableWithNoInitialValue(named: Identifier)
         case nonExternalFunctionWithNoBody(named: Identifier)
@@ -74,6 +75,14 @@ public struct SemanticAnalysisError: Hashable, Error {
         at location: SourceLocation?
     ) -> SemanticAnalysisError {
         SemanticAnalysisError(_kind: .publicMemberDeclaredInPrivateStructure, at: location)
+    }
+    
+    @inlinable
+    public static func initialValueDeclaredInProtocol(
+        named name: Identifier,
+        at location: SourceLocation?
+    ) -> SemanticAnalysisError {
+        SemanticAnalysisError(_kind: .initialValueDeclaredInProtocol(named: name), at: location)
     }
     
     @inlinable
@@ -173,6 +182,8 @@ extension SemanticAnalysisError: CustomStringConvertible {
             "Public member declared in private protocol"
         case .publicMemberDeclaredInPrivateStructure:
             "Public member declared in private structure"
+        case let .initialValueDeclaredInProtocol(named: name):
+            "Initial value declared in protocol '\(name)'"
         case let .nonExternalConstantWithNoInitialValue(named: name):
             "Non-external constant '\(name)' with no initial value"
         case let .nonExternalVariableWithNoInitialValue(named: name):
