@@ -204,6 +204,17 @@ internal final class _ModuleAnalyzer {
     }
     
     @inlinable
+    internal func _semanticConformances(
+        for syntacticConformances: [SyntacticType]
+    ) throws(SemanticAnalysisError) -> [SemanticProtocol] {
+        var semanticConformances = [] as [SemanticProtocol]
+        for syntacticConformance in syntacticConformances {
+            semanticConformances.append(try _semanticProtocol(for: syntacticConformance))
+        }
+        return semanticConformances
+    }
+    
+    @inlinable
     internal func _hasDeclaration(named name: Identifier) -> Bool {
         _hasTypeDeclaration(named: name) || _hasConstantOrVariable(named: name) || _hasFunction(named: name)
     }

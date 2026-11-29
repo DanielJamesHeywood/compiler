@@ -84,14 +84,10 @@ internal final class _ProtocolAnalyzer {
         defer {
             _isDeclaringProtocol = false
         }
-        var semanticConformances = [] as [SemanticProtocol]
-        for syntacticConformance in syntacticConformances {
-            semanticConformances.append(try _moduleAnalyzer._semanticProtocol(for: syntacticConformance))
-        }
         _semanticProtocol = SemanticProtocol(
             name,
             accessLevel: _syntacticProtocol.accessLevel,
-            conformances: semanticConformances,
+            conformances: try _moduleAnalyzer._semanticConformances(for: syntacticConformances),
             at: _syntacticProtocol.location
         )
     }
