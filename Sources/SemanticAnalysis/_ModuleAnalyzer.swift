@@ -167,6 +167,15 @@ internal final class _ModuleAnalyzer {
     }
     
     @inlinable
+    internal func _semanticProtocol(for syntacticType: SyntacticType) throws(SemanticAnalysisError) -> SemanticProtocol {
+        let protocolAnalyzer = try _protocolAnalyzer(for: syntacticType)
+        if protocolAnalyzer._semanticProtocol == nil {
+            try protocolAnalyzer.declareSemanticProtocol()
+        }
+        return protocolAnalyzer._semanticProtocol.unsafelyUnwrapped
+    }
+    
+    @inlinable
     internal func _hasDeclaration(named name: Identifier) -> Bool {
         _hasTypeDeclaration(named: name) || _hasConstantOrVariable(named: name) || _hasFunction(named: name)
     }
