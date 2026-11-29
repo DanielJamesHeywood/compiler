@@ -37,6 +37,9 @@ internal final class _StructureAnalyzer {
     @usableFromInline
     internal var _semanticStructure: SemanticStructure?
     
+    @usableFromInline
+    internal var _isDefiningStructure = false
+    
     @inlinable
     internal init(for syntacticStructure: SyntacticDeclaration, in moduleAnalyzer: _ModuleAnalyzer) {
         guard case .structure = syntacticStructure.kind else {
