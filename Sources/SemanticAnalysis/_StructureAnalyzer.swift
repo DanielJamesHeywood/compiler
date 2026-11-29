@@ -106,6 +106,21 @@ internal final class _StructureAnalyzer {
     }
     
     @inlinable
+    internal func declareSemanticStructure() throws(SemanticAnalysisError) {
+        guard case let .structure(name, isExternal, syntacticConformances, _) = _syntacticStructure.kind else {
+            preconditionFailure("The declaration is not a variable")
+        }
+        precondition(_semanticStructure == nil, "The structure \"\(name)\" is already defined")
+        _semanticStructure = SemanticStructure(
+            name,
+            accessLevel: _syntacticStructure.accessLevel,
+            isExternal: isExternal,
+            conformances: <#T##[SemanticProtocol]#>,
+            at: _syntacticStructure.location
+        )
+    }
+    
+    @inlinable
     internal func _hasDeclaration(named name: Identifier) -> Bool {
         _hasTypeDeclaration(named: name) || _hasConstantOrVariable(named: name) || _hasFunction(named: name)
     }
