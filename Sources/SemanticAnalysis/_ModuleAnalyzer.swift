@@ -2,6 +2,7 @@ import OrderedCollections
 
 import Tokens
 import Syntax
+import Semantics
 
 @usableFromInline
 internal final class _ModuleAnalyzer {
@@ -167,6 +168,104 @@ internal final class _ModuleAnalyzer {
     }
     
     @inlinable
+    internal func declareDeclarations() throws(SemanticAnalysisError) {
+        for protocolAnalyzer in _protocolAnalyzersForNames.values {
+            try protocolAnalyzer.declareDeclarations()
+        }
+        for structureAnalyzer in _structureAnalyzersForNames.values {
+            try structureAnalyzer.declareDeclarations()
+        }
+        for constantAnalyzer in _constantAnalyzersForNames.values {
+            try constantAnalyzer.declareSemanticConstant()
+        }
+        for variableAnalyzer in _variableAnalyzersForNames.values {
+            try variableAnalyzer.declareSemanticVariable()
+        }
+        for functionAnalyzer in _functionAnalyzers {
+            try functionAnalyzer.declareSemanticFunction()
+        }
+    }
+    
+    @inlinable
+    internal func defineDeclarations() {
+        for protocolAnalyzer in _protocolAnalyzersForNames.values {
+            protocolAnalyzer.defineSemanticProtocol()
+        }
+        for structureAnalyzer in _structureAnalyzersForNames.values {
+            structureAnalyzer.defineDeclarations()
+        }
+    }
+    
+    @inlinable
+    internal func analyzeDeclarations() throws(SemanticAnalysisError) {
+        for protocolAnalyzer in _protocolAnalyzersForNames.values {
+            try protocolAnalyzer.analyzeDeclarations()
+        }
+        for structureAnalyzer in _structureAnalyzersForNames.values {
+            try structureAnalyzer.analyzeDeclarations()
+        }
+        for constantAnalyzer in _constantAnalyzersForNames.values {
+            try constantAnalyzer.defineSemanticConstant()
+        }
+        for variableAnalyzer in _variableAnalyzersForNames.values {
+            try variableAnalyzer.defineSemanticVariable()
+        }
+        for functionAnalyzer in _functionAnalyzers {
+            try functionAnalyzer.defineSemanticFunction()
+        }
+    }
+    
+    @inlinable
+    internal func takeSemanticProtocols() -> [SemanticProtocol] {
+        _protocolAnalyzersForNames.values.map { protocolAnalyzer in
+            guard let semanticProtocol = protocolAnalyzer._semanticProtocol.take() else {
+                preconditionFailure("The protocol has not been declared or has already been taken")
+            }
+            return semanticProtocol
+        }
+    }
+    
+    @inlinable
+    internal func takeSemanticStructures() -> [SemanticStructure] {
+        _structureAnalyzersForNames.values.map { structureAnalyzer in
+            guard let semanticStructure = structureAnalyzer._semanticStructure.take() else {
+                preconditionFailure("The structure has not been declared or has already been taken")
+            }
+            return semanticStructure
+        }
+    }
+    
+    @inlinable
+    internal func takeSemanticConstants() -> [SemanticConstant] {
+        _constantAnalyzersForNames.values.map { constantAnalyzer in
+            guard let semanticConstant = constantAnalyzer._semanticConstant.take() else {
+                preconditionFailure("The constant has not been declared or has already been taken")
+            }
+            return semanticConstant
+        }
+    }
+    
+    @inlinable
+    internal func takeSemanticVariables() -> [SemanticVariable] {
+        _variableAnalyzersForNames.values.map { variableAnalyzer in
+            guard let semanticVariable = variableAnalyzer._semanticVariable.take() else {
+                preconditionFailure("The variable has not been declared or has already been taken")
+            }
+            return semanticVariable
+        }
+    }
+    
+    @inlinable
+    internal func takeSemanticFunctions() -> [SemanticFunction] {
+        _functionAnalyzers.map { functionAnalyzer in
+            guard let semanticFunction = functionAnalyzer._semanticFunction.take() else {
+                preconditionFailure("The function has not been declared or has already been taken")
+            }
+            return semanticFunction
+        }
+    }
+    
+    @inlinable
     internal func _hasDeclaration(named name: Identifier) -> Bool {
         _hasTypeDeclaration(named: name) || _hasConstantOrVariable(named: name) || _hasFunction(named: name)
     }
@@ -249,6 +348,81 @@ internal final class _ModuleAnalyzer {
             return structureAnalyzer
         default:
             preconditionFailure("The type is primitive")
+        }
+    }
+    
+    @inlinable
+    internal func _semanticProtocol(
+        for syntacticType: SyntacticType
+    ) throws(SemanticAnalysisError) -> SemanticProtocol {
+        let protocolAnalyzer = try _protocolAnalyzer(for: syntacticType)
+        if let <#constant name#> = protocolAnalyzer._semanticProtocol {
+            <#statements#>
+        }
+        if protocolAnalyzer._semanticProtocol == nil {
+            try protocolAnalyzer.declareSemanticProtocol()
+        }
+        return protocolAnalyzer._semanticProtocol.unsafelyUnwrapped
+    }
+    
+    @inlinable
+    internal func _semanticStructure(
+        for syntacticType: SyntacticType
+    ) throws(SemanticAnalysisError) -> SemanticStructure {
+        let structureAnalyzer = try _structureAnalyzer(for: syntacticType)
+        if structureAnalyzer._semanticStructure == nil {
+            try structureAnalyzer.declareSemanticStructure()
+        }
+        return structureAnalyzer._semanticStructure.unsafelyUnwrapped
+    }
+    
+    @inlinable
+    internal func _semanticType(for syntacticType: SyntacticType) throws(SemanticAnalysisError) -> SemanticType {
+        switch syntacticType.kind {
+        case .identifier, .member:
+            .structure(try _semanticStructure(for: syntacticType), at: syntacticType.location)
+        case let .integerPrimitive(bitWidth):
+            .integerPrimitive(bitWidth: bitWidth, at: syntacticType.location)
+        case let .bytePrimitive(bitWidth):
+            .bytePrimitive(bitWidth: bitWidth, at: syntacticType.location)
+        }
+    }
+    
+    @inlinable
+    internal func _semanticParameters(
+        for syntacticParameters: [SyntacticParameter]
+    ) throws(SemanticAnalysisError) -> [SemanticParameter] {
+        var semanticParameters = [] as [SemanticParameter]
+        for syntacticParameter in syntacticParameters {
+            guard !semanticParameters.contains(where: { parameter in parameter.name == syntacticParameter.name }) else {
+                throw .invalidRedeclaration(of: syntacticParameter.name, at: syntacticParameter.location)
+            }
+            semanticParameters.append(
+                SemanticParameter(
+                    syntacticParameter.name,
+                    label: syntacticParameter.label,
+                    type: try _semanticType(for: syntacticParameter.type),
+                    defaultValue: nil,
+                    at: syntacticParameter.location
+                )
+            )
+        }
+        return semanticParameters
+    }
+    
+    @inlinable
+    internal func _defineDefaultValues(
+        of parameters: [SemanticParameter],
+        for syntacticParameters: [SyntacticParameter]
+    ) throws(SemanticAnalysisError) {
+        for (parameter, syntacticParameter) in zip(parameters, syntacticParameters) {
+            guard let syntacticDefaultValue = syntacticParameter.defaultValue else {
+                continue
+            }
+            parameter.defaultValue = try _BodyAnalyzer(forValueIn: self)._semanticExpression(
+                for: syntacticDefaultValue,
+                expecting: parameter.type
+            )
         }
     }
     
