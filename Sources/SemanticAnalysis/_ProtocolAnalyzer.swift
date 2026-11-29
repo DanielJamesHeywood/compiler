@@ -69,6 +69,20 @@ internal final class _ProtocolAnalyzer {
     }
     
     @inlinable
+    internal func declareSemanticProtocol() throws(SemanticAnalysisError) {
+        guard case let .protocol(name, syntacticConformances, _) = _syntacticProtocol.kind else {
+            preconditionFailure("The declaration is not a protocol")
+        }
+        precondition(_semanticProtocol == nil, "The protocol \"\(name)\" is already defined")
+        _semanticProtocol = SemanticProtocol(
+            name,
+            accessLevel: _syntacticProtocol.accessLevel,
+            conformances: <#T##[SemanticProtocol]#>,
+            at: _syntacticProtocol.location
+        )
+    }
+    
+    @inlinable
     internal func _hasUnlabeledDeclaration(named name: Identifier) -> Bool {
         _hasConstantOrVariable(named: name) || _hasUnlabeledFunction(named: name)
     }
