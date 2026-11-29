@@ -18,6 +18,7 @@ public struct SemanticAnalysisError: Hashable, Error {
         case initializerWithNoBodyInStructure
         case functionWithNoBodyInStructure(named: Identifier)
         case circularConformance(toProtocolNamed: Identifier)
+        case circularInitialValue
         case protocolUsedAsStructure(named: Identifier)
         case structureUsedAsProtocol(named: Identifier)
         case undeclaredIdentifier(Identifier)
@@ -133,6 +134,13 @@ public struct SemanticAnalysisError: Hashable, Error {
     }
     
     @inlinable
+    public static func circularInitialValue(
+        at location: SourceLocation?
+    ) -> SemanticAnalysisError {
+        SemanticAnalysisError(_kind: .circularInitialValue, at: location)
+    }
+    
+    @inlinable
     public static func protocolUsedAsStructure(
         named name: Identifier,
         at location: SourceLocation?
@@ -204,6 +212,8 @@ extension SemanticAnalysisError: CustomStringConvertible {
             "Function '\(name)' with no body in structure"
         case let .circularConformance(toProtocolNamed: name):
             "Circular conformance to '\(name)'"
+        case .circularInitialValue:
+            "Circular initial value"
         case let .protocolUsedAsStructure(named: name):
             "Protocol '\(name)' used as structure"
         case let .structureUsedAsProtocol(named: name):
