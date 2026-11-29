@@ -21,7 +21,7 @@ public struct SemanticType {
     }
     
     @inlinable
-    public static func `protocol`(_ protocol: SemanticProtocol, at location: SourceLocation? = nil) -> SemanticType {
+    public static func `protocol`(_ protocol: SemanticProtocol, at location: SourceLocation?) -> SemanticType {
         SemanticType(_kind: .protocol(Weak(`protocol`)), at: location)
     }
     
