@@ -93,6 +93,31 @@ internal final class _ProtocolAnalyzer {
     }
     
     @inlinable
+    internal func defineSemanticProtocol() throws(SemanticAnalysisError) {
+        if _semanticProtocol == nil {
+            try declareSemanticProtocol()
+        }
+        for propertyAnalyzer in _propertyAnalyzersForNames.values where propertyAnalyzer._semanticProperty == nil {
+            try propertyAnalyzer.defineSemanticProperty()
+        }
+        for initializerAnalyzer in _initializerAnalyzers {
+            try initializerAnalyzer.declareSemanticInitializer()
+        }
+        for functionAnalyzer in _functionAnalyzers {
+            try functionAnalyzer.declareSemanticFunction()
+        }
+        _semanticProtocol.unsafelyUnwrapped.properties = _propertyAnalyzersForNames.values.map { propertyAnalyzer in
+            propertyAnalyzer._semanticProperty.unsafelyUnwrapped
+        }
+        _semanticProtocol.unsafelyUnwrapped.initializers = _initializerAnalyzers.map { initializerAnalyzer in
+            initializerAnalyzer._semanticInitializer.unsafelyUnwrapped
+        }
+        _semanticProtocol.unsafelyUnwrapped.functions = _functionAnalyzers.map { functionAnalyzer in
+            functionAnalyzer._semanticFunction.unsafelyUnwrapped
+        }
+    }
+    
+    @inlinable
     internal func _hasUnlabeledDeclaration(named name: Identifier) -> Bool {
         _hasConstantOrVariable(named: name) || _hasUnlabeledFunction(named: name)
     }

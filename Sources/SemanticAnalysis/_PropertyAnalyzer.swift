@@ -1,4 +1,5 @@
 import Syntax
+import Semantics
 
 @usableFromInline
 internal enum _PropertyAnalyzer {
@@ -43,6 +44,22 @@ extension _PropertyAnalyzer {
             try constantAnalyzer.defineSemanticConstant()
         case let .variableAnalyzer(variableAnalyzer):
             try variableAnalyzer.defineSemanticVariable()
+        }
+    }
+    
+    @inlinable
+    internal var _semanticProperty: SemanticProperty? {
+        switch self {
+        case let .constantAnalyzer(constantAnalyzer):
+            guard let constant = constantAnalyzer._semanticConstant else {
+                return nil
+            }
+            return .constant(constant)
+        case let .variableAnalyzer(variableAnalyzer):
+            guard let variable = variableAnalyzer._semanticVariable else {
+                return nil
+            }
+            return .variable(variable)
         }
     }
 }

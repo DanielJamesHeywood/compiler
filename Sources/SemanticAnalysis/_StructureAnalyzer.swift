@@ -121,6 +121,43 @@ internal final class _StructureAnalyzer {
     }
     
     @inlinable
+    internal func defineSemanticStructure() throws(SemanticAnalysisError) {
+        if _semanticStructure == nil {
+            try declareSemanticStructure()
+        }
+        for protocolAnalyzer in _protocolAnalyzersForNames.values {
+            try protocolAnalyzer.defineSemanticProtocol()
+        }
+        for structureAnalyzer in _structureAnalyzersForNames.values {
+            try structureAnalyzer.defineSemanticStructure()
+        }
+        for propertyAnalyzer in _propertyAnalyzersForNames.values where propertyAnalyzer._semanticProperty == nil {
+            try propertyAnalyzer.defineSemanticProperty()
+        }
+        for initializerAnalyzer in _initializerAnalyzers {
+            try initializerAnalyzer.declareSemanticInitializer()
+        }
+        for functionAnalyzer in _functionAnalyzers {
+            try functionAnalyzer.declareSemanticFunction()
+        }
+        _semanticStructure.unsafelyUnwrapped.protocols = _protocolAnalyzersForNames.values.map { protocolAnalyzer in
+            protocolAnalyzer._semanticProtocol.unsafelyUnwrapped
+        }
+        _semanticStructure.unsafelyUnwrapped.structures = _structureAnalyzersForNames.values.map { structureAnalyzer in
+            structureAnalyzer._semanticStructure.unsafelyUnwrapped
+        }
+        _semanticStructure.unsafelyUnwrapped.properties = _propertyAnalyzersForNames.values.map { propertyAnalyzer in
+            propertyAnalyzer._semanticProperty.unsafelyUnwrapped
+        }
+        _semanticStructure.unsafelyUnwrapped.initializers = _initializerAnalyzers.map { initializerAnalyzer in
+            initializerAnalyzer._semanticInitializer.unsafelyUnwrapped
+        }
+        _semanticStructure.unsafelyUnwrapped.functions = _functionAnalyzers.map { functionAnalyzer in
+            functionAnalyzer._semanticFunction.unsafelyUnwrapped
+        }
+    }
+    
+    @inlinable
     internal func _hasDeclaration(named name: Identifier) -> Bool {
         _hasTypeDeclaration(named: name) || _hasConstantOrVariable(named: name) || _hasFunction(named: name)
     }
