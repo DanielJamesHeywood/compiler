@@ -24,7 +24,7 @@ internal final class _ConstantAnalyzer {
         guard case let .constant(name, isExternal, _, initialValue) = syntacticConstant.kind else {
             preconditionFailure("The declaration is not a constant")
         }
-        if let syntacticContainer = container._syntacticDeclaration {
+        if let syntacticContainer = container.syntacticDeclaration {
             guard !isExternal else {
                 throw .externalMemberDeclaration(at: syntacticConstant.location)
             }

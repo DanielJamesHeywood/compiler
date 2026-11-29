@@ -26,7 +26,7 @@ extension _Container {
     }
     
     @inlinable
-    internal var _syntacticDeclaration: SyntacticDeclaration? {
+    internal var syntacticDeclaration: SyntacticDeclaration? {
         switch self {
         case .moduleAnalyzer:
             return nil

@@ -24,7 +24,7 @@ internal final class _VariableAnalyzer {
         guard case let .variable(name, isExternal, _, initialValue) = syntacticVariable.kind else {
             preconditionFailure("The declaration is not a variable")
         }
-        if let syntacticContainer = container._syntacticDeclaration {
+        if let syntacticContainer = container.syntacticDeclaration {
             guard !isExternal else {
                 throw .externalMemberDeclaration(at: syntacticVariable.location)
             }

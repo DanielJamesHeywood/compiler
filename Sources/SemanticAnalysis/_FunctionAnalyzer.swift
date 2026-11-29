@@ -21,7 +21,7 @@ internal final class _FunctionAnalyzer {
         guard case let .function(name, isExternal, _, _, body) = syntacticFunction.kind else {
             preconditionFailure("The declaration is not a function declaration")
         }
-        if let syntacticContainer = container._syntacticDeclaration {
+        if let syntacticContainer = container.syntacticDeclaration {
             guard !isExternal else {
                 throw .externalMemberDeclaration(at: syntacticFunction.location)
             }

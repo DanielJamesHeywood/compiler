@@ -21,7 +21,7 @@ internal final class _InitializerAnalyzer {
         guard case let .initializer(_, body) = syntacticInitializer.kind else {
             preconditionFailure("The declaration is not an initializer declaration")
         }
-        guard let syntacticContainer = container._syntacticDeclaration else {
+        guard let syntacticContainer = container.syntacticDeclaration else {
             preconditionFailure("The initializer is declared in a module")
         }
         if syntacticContainer.accessLevel == .private, syntacticInitializer.accessLevel == .public {
