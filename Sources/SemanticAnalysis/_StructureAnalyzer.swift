@@ -114,13 +114,15 @@ internal final class _StructureAnalyzer {
             preconditionFailure("The module analyzer has been deallocated")
         }
         precondition(_semanticStructure == nil, "The structure \"\(name)\" is already declared")
+        var semanticConformances = [] as [SemanticProtocol]
+        for syntacticConformance in syntacticConformances {
+            semanticConformances.append(try _moduleAnalyzer._semanticProtocol(for: syntacticConformance))
+        }
         _semanticStructure = SemanticStructure(
             name,
             accessLevel: _syntacticStructure.accessLevel,
             isExternal: isExternal,
-            conformances: try syntacticConformances.map { syntacticConformance in
-                try _moduleAnalyzer._semanticProtocol(for: syntacticConformance)
-            },
+            conformances: semanticConformances,
             at: _syntacticStructure.location
         )
     }
