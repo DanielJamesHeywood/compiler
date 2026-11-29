@@ -52,4 +52,19 @@ internal final class _ConstantAnalyzer {
     ) throws(SemanticAnalysisError) {
         try self.init(for: syntacticConstant, in: _Container(moduleAnalyzer))
     }
+    
+    @inlinable
+    internal func defineSemanticConstant() throws(SemanticAnalysisError) {
+        guard case let .variable(name, isExternal, syntacticType, syntacticInitialValue) = _syntacticConstant.kind else {
+            preconditionFailure("The declaration is not a variable")
+        }
+        _semanticConstant = SemanticConstant(
+            name,
+            accessLevel: _syntacticConstant.accessLevel,
+            isExternal: isExternal,
+            type: <#T##SemanticType#>,
+            initialValue: <#T##SemanticExpression?#>,
+            at: _syntacticConstant.location
+        )
+    }
 }

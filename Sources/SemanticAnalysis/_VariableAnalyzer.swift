@@ -52,4 +52,19 @@ internal final class _VariableAnalyzer {
     ) throws(SemanticAnalysisError) {
         try self.init(for: syntacticVariable, in: _Container(moduleAnalyzer))
     }
+    
+    @inlinable
+    internal func defineSemanticVariable() throws(SemanticAnalysisError) {
+        guard case let .variable(name, isExternal, syntacticType, syntacticInitialValue) = _syntacticVariable.kind else {
+            preconditionFailure("The declaration is not a variable")
+        }
+        _semanticVariable = SemanticVariable(
+            name,
+            accessLevel: _syntacticVariable.accessLevel,
+            isExternal: isExternal,
+            type: <#T##SemanticType#>,
+            initialValue: <#T##SemanticExpression?#>,
+            at: _syntacticVariable.location
+        )
+    }
 }
