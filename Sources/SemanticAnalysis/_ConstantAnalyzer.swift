@@ -18,45 +18,42 @@ internal final class _ConstantAnalyzer {
     internal var _isDefiningConstant = false
     
     @inlinable
-    internal init(
-        for syntacticConstant: SyntacticDeclaration,
-        in container: _Container
-    ) throws(SemanticAnalysisError) {
-        guard case let .constant(name, isExternal, _, initialValue) = syntacticConstant.kind else {
+    internal init(for declaration: SyntacticDeclaration, in container: _Container) throws(SemanticAnalysisError) {
+        guard case let .constant(name, isExternal, _, initialValue) = declaration.kind else {
             preconditionFailure("The declaration is not a constant")
         }
         if let syntacticContainer = container.syntacticDeclaration {
             guard !isExternal else {
-                throw .externalMemberDeclaration(at: syntacticConstant.location)
+                throw .externalMemberDeclaration(at: declaration.location)
             }
-            if syntacticContainer.accessLevel == .private, syntacticConstant.accessLevel == .public {
+            if syntacticContainer.accessLevel == .private, declaration.accessLevel == .public {
                 throw switch syntacticContainer.kind {
                 case .protocol:
-                    .publicMemberDeclaredInPrivateProtocol(at: syntacticConstant.location)
+                    .publicMemberDeclaredInPrivateProtocol(at: declaration.location)
                 case .structure:
-                    .publicMemberDeclaredInPrivateStructure(at: syntacticConstant.location)
+                    .publicMemberDeclaredInPrivateStructure(at: declaration.location)
                 default:
                     preconditionFailure("The constant is not declared in a protocol or structure")
                 }
             }
         } else if !isExternal, initialValue == nil {
-            throw .nonExternalConstantWithNoInitialValue(named: name, at: syntacticConstant.location)
+            throw .nonExternalConstantWithNoInitialValue(named: name, at: declaration.location)
         }
-        self._syntacticConstant = syntacticConstant
+        self._syntacticConstant = declaration
         self._container = container
     }
     
     @inlinable
     internal convenience init(
-        for syntacticConstant: SyntacticDeclaration,
+        for declaration: SyntacticDeclaration,
         in moduleAnalyzer: _ModuleAnalyzer
     ) throws(SemanticAnalysisError) {
-        try self.init(for: syntacticConstant, in: _Container(moduleAnalyzer))
+        try self.init(for: declaration, in: _Container(moduleAnalyzer))
     }
     
     @inlinable
     internal func defineSemanticConstant() throws(SemanticAnalysisError) {
-        guard case let .constant(name, isExternal, syntacticType, _) = _syntacticConstant.kind else {
+        guard case let .constant(name, isExternal, type, _) = _syntacticConstant.kind else {
             preconditionFailure("The declaration is not a constant")
         }
         precondition(_semanticConstant == nil, "The constant \"\(name)\" is already defined")
@@ -71,7 +68,7 @@ internal final class _ConstantAnalyzer {
             name,
             accessLevel: _syntacticConstant.accessLevel,
             isExternal: isExternal,
-            type: try _container._moduleAnalyzer._semanticType(for: syntacticType),
+            type: try _container.moduleAnalyzer._semanticType(for: type),
             initialValue: <#T##SemanticExpression?#>,
             at: _syntacticConstant.location
         )

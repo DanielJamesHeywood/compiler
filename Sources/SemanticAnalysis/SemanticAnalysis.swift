@@ -4,8 +4,8 @@ import Semantics
 extension SemanticModule {
     
     @inlinable
-    public convenience init(analyzing syntacticModules: [SyntacticModule]) throws(SemanticAnalysisError) {
-        let analyzer = _Analyzer(for: syntacticModules)
+    public convenience init(analyzing modules: [SyntacticModule]) throws(SemanticAnalysisError) {
+        let analyzer = _Analyzer(for: modules)
         try analyzer.registerDeclarations()
         self.init()
         self.protocols = analyzer.takeSemanticProtocols()

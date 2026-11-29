@@ -18,45 +18,42 @@ internal final class _VariableAnalyzer {
     internal var _isDefiningVariable = false
     
     @inlinable
-    internal init(
-        for syntacticVariable: SyntacticDeclaration,
-        in container: _Container
-    ) throws(SemanticAnalysisError) {
-        guard case let .variable(name, isExternal, _, initialValue) = syntacticVariable.kind else {
+    internal init(for declaration: SyntacticDeclaration, in container: _Container) throws(SemanticAnalysisError) {
+        guard case let .variable(name, isExternal, _, initialValue) = declaration.kind else {
             preconditionFailure("The declaration is not a variable")
         }
         if let syntacticContainer = container.syntacticDeclaration {
             guard !isExternal else {
-                throw .externalMemberDeclaration(at: syntacticVariable.location)
+                throw .externalMemberDeclaration(at: declaration.location)
             }
-            if syntacticContainer.accessLevel == .private, syntacticVariable.accessLevel == .public {
+            if syntacticContainer.accessLevel == .private, declaration.accessLevel == .public {
                 throw switch syntacticContainer.kind {
                 case .protocol:
-                    .publicMemberDeclaredInPrivateProtocol(at: syntacticVariable.location)
+                    .publicMemberDeclaredInPrivateProtocol(at: declaration.location)
                 case .structure:
-                    .publicMemberDeclaredInPrivateStructure(at: syntacticVariable.location)
+                    .publicMemberDeclaredInPrivateStructure(at: declaration.location)
                 default:
                     preconditionFailure("The variable is not declared in a protocol or structure")
                 }
             }
         } else if !isExternal, initialValue == nil {
-            throw .nonExternalVariableWithNoInitialValue(named: name, at: syntacticVariable.location)
+            throw .nonExternalVariableWithNoInitialValue(named: name, at: declaration.location)
         }
-        self._syntacticVariable = syntacticVariable
+        self._syntacticVariable = declaration
         self._container = container
     }
     
     @inlinable
     internal convenience init(
-        for syntacticVariable: SyntacticDeclaration,
+        for declaration: SyntacticDeclaration,
         in moduleAnalyzer: _ModuleAnalyzer
     ) throws(SemanticAnalysisError) {
-        try self.init(for: syntacticVariable, in: _Container(moduleAnalyzer))
+        try self.init(for: declaration, in: _Container(moduleAnalyzer))
     }
     
     @inlinable
     internal func defineSemanticVariable() throws(SemanticAnalysisError) {
-        guard case let .variable(name, isExternal, syntacticType, _) = _syntacticVariable.kind else {
+        guard case let .variable(name, isExternal, type, _) = _syntacticVariable.kind else {
             preconditionFailure("The declaration is not a variable")
         }
         precondition(_semanticVariable == nil, "The variable \"\(name)\" is already defined")
@@ -71,7 +68,7 @@ internal final class _VariableAnalyzer {
             name,
             accessLevel: _syntacticVariable.accessLevel,
             isExternal: isExternal,
-            type: try _container._moduleAnalyzer._semanticType(for: syntacticType),
+            type: try _container.moduleAnalyzer._semanticType(for: type),
             initialValue: <#T##SemanticExpression?#>,
             at: _syntacticVariable.location
         )

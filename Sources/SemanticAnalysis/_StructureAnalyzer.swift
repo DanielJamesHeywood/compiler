@@ -41,11 +41,11 @@ internal final class _StructureAnalyzer {
     internal var _isDefiningStructure = false
     
     @inlinable
-    internal init(for syntacticStructure: SyntacticDeclaration, in moduleAnalyzer: _ModuleAnalyzer) {
-        guard case .structure = syntacticStructure.kind else {
+    internal init(for declaration: SyntacticDeclaration, in moduleAnalyzer: _ModuleAnalyzer) {
+        guard case .structure = declaration.kind else {
             preconditionFailure("The declaration is not a structure declaration")
         }
-        self._syntacticStructure = syntacticStructure
+        self._syntacticStructure = declaration
         self._moduleAnalyzer = moduleAnalyzer
     }
     
@@ -107,7 +107,7 @@ internal final class _StructureAnalyzer {
     
     @inlinable
     internal func declareSemanticStructure() throws(SemanticAnalysisError) {
-        guard case let .structure(name, isExternal, syntacticConformances, _) = _syntacticStructure.kind else {
+        guard case let .structure(name, isExternal, conformances, _) = _syntacticStructure.kind else {
             preconditionFailure("The declaration is not a structure declaration")
         }
         guard let _moduleAnalyzer else {
@@ -118,7 +118,7 @@ internal final class _StructureAnalyzer {
             name,
             accessLevel: _syntacticStructure.accessLevel,
             isExternal: isExternal,
-            conformances: try _moduleAnalyzer._semanticConformances(for: syntacticConformances),
+            conformances: try _moduleAnalyzer._semanticConformances(for: conformances),
             at: _syntacticStructure.location
         )
     }

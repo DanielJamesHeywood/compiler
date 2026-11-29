@@ -35,8 +35,8 @@ internal final class _ModuleAnalyzer {
     internal var _unlabeledFunctionNames = [] as Set<Identifier>
     
     @inlinable
-    internal init(for syntacticModule: SyntacticModule, in analyzer: _Analyzer) {
-        self._syntacticModule = syntacticModule
+    internal init(for module: SyntacticModule, in analyzer: _Analyzer) {
+        self._syntacticModule = module
         self._analyzer = analyzer
     }
     
@@ -169,23 +169,23 @@ internal final class _ModuleAnalyzer {
     
     @inlinable
     internal func _semanticType(
-        for syntacticType: SyntacticType
+        for type: SyntacticType
     ) throws(SemanticAnalysisError) -> SemanticType {
-        switch syntacticType.kind {
+        switch type.kind {
         case .identifier, .member:
-            .structure(try _semanticStructure(for: syntacticType), at: syntacticType.location)
+            .structure(try _semanticStructure(for: type), at: type.location)
         case let .integerPrimitive(bitWidth):
-            .integerPrimitive(bitWidth: bitWidth, at: syntacticType.location)
+            .integerPrimitive(bitWidth: bitWidth, at: type.location)
         case let .bytePrimitive(bitWidth):
-            .bytePrimitive(bitWidth: bitWidth, at: syntacticType.location)
+            .bytePrimitive(bitWidth: bitWidth, at: type.location)
         }
     }
     
     @inlinable
     internal func _semanticProtocol(
-        for syntacticType: SyntacticType
+        for type: SyntacticType
     ) throws(SemanticAnalysisError) -> SemanticProtocol {
-        let protocolAnalyzer = try _protocolAnalyzer(for: syntacticType)
+        let protocolAnalyzer = try _protocolAnalyzer(for: type)
         if protocolAnalyzer._semanticProtocol == nil {
             try protocolAnalyzer.declareSemanticProtocol()
         }
@@ -194,9 +194,9 @@ internal final class _ModuleAnalyzer {
     
     @inlinable
     internal func _semanticStructure(
-        for syntacticType: SyntacticType
+        for type: SyntacticType
     ) throws(SemanticAnalysisError) -> SemanticStructure {
-        let structureAnalyzer = try _structureAnalyzer(for: syntacticType)
+        let structureAnalyzer = try _structureAnalyzer(for: type)
         if structureAnalyzer._semanticStructure == nil {
             try structureAnalyzer.declareSemanticStructure()
         }
@@ -205,13 +205,37 @@ internal final class _ModuleAnalyzer {
     
     @inlinable
     internal func _semanticConformances(
-        for syntacticConformances: [SyntacticType]
+        for conformances: [SyntacticType]
     ) throws(SemanticAnalysisError) -> [SemanticProtocol] {
         var semanticConformances = [] as [SemanticProtocol]
-        for syntacticConformance in syntacticConformances {
-            semanticConformances.append(try _semanticProtocol(for: syntacticConformance))
+        for conformance in conformances {
+            semanticConformances.append(try _semanticProtocol(for: conformance))
         }
         return semanticConformances
+    }
+    
+    @inlinable
+    internal func _semanticParameters(
+        for parameters: [SyntacticParameter]
+    ) throws(SemanticAnalysisError) -> [SemanticParameter] {
+        var semanticParameters = [] as [SemanticParameter]
+        for parameter in parameters {
+            semanticParameters.append(try _semanticParameter(for: parameter))
+        }
+        return semanticParameters
+    }
+    
+    @inlinable
+    internal func _semanticParameter(
+        for parameter: SyntacticParameter
+    ) throws(SemanticAnalysisError) -> SemanticParameter {
+        SemanticParameter(
+            parameter.name,
+            label: parameter.label,
+            type: try _semanticType(for: parameter.type),
+            defaultValue: <#T##SemanticExpression?#>,
+            at: parameter.location
+        )
     }
     
     @inlinable
@@ -245,26 +269,24 @@ internal final class _ModuleAnalyzer {
     }
     
     @inlinable
-    internal func _protocolAnalyzer(
-        for syntacticType: SyntacticType
-    ) throws(SemanticAnalysisError) -> _ProtocolAnalyzer {
-        switch syntacticType.kind {
+    internal func _protocolAnalyzer(for type: SyntacticType) throws(SemanticAnalysisError) -> _ProtocolAnalyzer {
+        switch type.kind {
         case let .identifier(name):
             guard let protocolAnalyzer = _protocolAnalyzer(named: name) else {
                 throw _structureAnalyzer(named: name) != nil ?
-                    .structureUsedAsProtocol(named: name, at: syntacticType.location) :
-                    .undeclaredIdentifier(name, at: syntacticType.location)
+                    .structureUsedAsProtocol(named: name, at: type.location) :
+                    .undeclaredIdentifier(name, at: type.location)
             }
             return protocolAnalyzer
-        case let .member(name, of: syntacticBase):
-            let baseStructureAnalyzer = try _structureAnalyzer(for: syntacticBase)
+        case let .member(name, of: base):
+            let baseStructureAnalyzer = try _structureAnalyzer(for: base)
             guard let protocolAnalyzer = baseStructureAnalyzer._protocolAnalyzer(named: name) else {
                 throw baseStructureAnalyzer._hasStructureDeclaration(named: name) ?
-                    .structureUsedAsProtocol(named: name, at: syntacticType.location) :
-                    .undeclaredIdentifier(name, at: syntacticType.location)
+                    .structureUsedAsProtocol(named: name, at: type.location) :
+                    .undeclaredIdentifier(name, at: type.location)
             }
             if protocolAnalyzer._syntacticProtocol.accessLevel == .private, protocolAnalyzer._moduleAnalyzer !== self {
-                throw .useOfInaccessibleProtocol(named: name, at: syntacticType.location)
+                throw .useOfInaccessibleProtocol(named: name, at: type.location)
             }
             return protocolAnalyzer
         default:
@@ -273,26 +295,24 @@ internal final class _ModuleAnalyzer {
     }
     
     @inlinable
-    internal func _structureAnalyzer(
-        for syntacticType: SyntacticType
-    ) throws(SemanticAnalysisError) -> _StructureAnalyzer {
-        switch syntacticType.kind {
+    internal func _structureAnalyzer(for type: SyntacticType) throws(SemanticAnalysisError) -> _StructureAnalyzer {
+        switch type.kind {
         case let .identifier(name):
             guard let structureAnalyzer = _structureAnalyzer(named: name) else {
                 throw _protocolAnalyzer(named: name) != nil ?
-                    .protocolUsedAsStructure(named: name, at: syntacticType.location) :
-                    .undeclaredIdentifier(name, at: syntacticType.location)
+                    .protocolUsedAsStructure(named: name, at: type.location) :
+                    .undeclaredIdentifier(name, at: type.location)
             }
             return structureAnalyzer
-        case let .member(name, of: syntacticBase):
-            let baseStructureAnalyzer = try _structureAnalyzer(for: syntacticBase)
+        case let .member(name, of: base):
+            let baseStructureAnalyzer = try _structureAnalyzer(for: base)
             guard let structureAnalyzer = baseStructureAnalyzer._structureAnalyzer(named: name) else {
                 throw baseStructureAnalyzer._hasProtocolDeclaration(named: name) ?
-                    .protocolUsedAsStructure(named: name, at: syntacticType.location) :
-                    .undeclaredIdentifier(name, at: syntacticType.location)
+                    .protocolUsedAsStructure(named: name, at: type.location) :
+                    .undeclaredIdentifier(name, at: type.location)
             }
             if structureAnalyzer._syntacticStructure.accessLevel == .private, structureAnalyzer._moduleAnalyzer !== self {
-                throw .useOfInaccessibleStructure(named: name, at: syntacticType.location)
+                throw .useOfInaccessibleStructure(named: name, at: type.location)
             }
             return structureAnalyzer
         default:

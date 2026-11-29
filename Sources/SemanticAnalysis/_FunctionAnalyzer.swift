@@ -15,64 +15,61 @@ internal final class _FunctionAnalyzer {
     internal var _semanticFunction: SemanticFunction?
     
     @inlinable
-    internal init(
-        for syntacticFunction: SyntacticDeclaration,
-        in container: _Container
-    ) throws(SemanticAnalysisError) {
-        guard case let .function(name, isExternal, _, _, body) = syntacticFunction.kind else {
+    internal init(for declaration: SyntacticDeclaration, in container: _Container) throws(SemanticAnalysisError) {
+        guard case let .function(name, isExternal, _, _, body) = declaration.kind else {
             preconditionFailure("The declaration is not a function declaration")
         }
         if let syntacticContainer = container.syntacticDeclaration {
             guard !isExternal else {
-                throw .externalMemberDeclaration(at: syntacticFunction.location)
+                throw .externalMemberDeclaration(at: declaration.location)
             }
-            if syntacticContainer.accessLevel == .private, syntacticFunction.accessLevel == .public {
+            if syntacticContainer.accessLevel == .private, declaration.accessLevel == .public {
                 throw switch syntacticContainer.kind {
                 case .protocol:
-                    .publicMemberDeclaredInPrivateProtocol(at: syntacticFunction.location)
+                    .publicMemberDeclaredInPrivateProtocol(at: declaration.location)
                 case .structure:
-                    .publicMemberDeclaredInPrivateStructure(at: syntacticFunction.location)
+                    .publicMemberDeclaredInPrivateStructure(at: declaration.location)
                 default:
                     preconditionFailure("The function is not declared in a protocol or structure")
                 }
             }
             if case .structure = syntacticContainer.kind, body == nil {
-                throw .functionWithNoBodyInStructure(named: name, at: syntacticFunction.location)
+                throw .functionWithNoBodyInStructure(named: name, at: declaration.location)
             }
         } else if !isExternal, body == nil {
-            throw .nonExternalFunctionWithNoBody(named: name, at: syntacticFunction.location)
+            throw .nonExternalFunctionWithNoBody(named: name, at: declaration.location)
         }
-        self._syntacticFunction = syntacticFunction
+        self._syntacticFunction = declaration
         self._container = container
     }
     
     @inlinable
     internal convenience init(
-        for syntacticFunction: SyntacticDeclaration,
+        for declaration: SyntacticDeclaration,
         in moduleAnalyzer: _ModuleAnalyzer
     ) throws(SemanticAnalysisError) {
-        try self.init(for: syntacticFunction, in: _Container(moduleAnalyzer))
+        try self.init(for: declaration, in: _Container(moduleAnalyzer))
     }
     
     @inlinable
     internal convenience init(
-        for syntacticFunction: SyntacticDeclaration,
+        for declaration: SyntacticDeclaration,
         in protocolAnalyzer: _ProtocolAnalyzer
     ) throws(SemanticAnalysisError) {
-        try self.init(for: syntacticFunction, in: _Container(protocolAnalyzer))
+        try self.init(for: declaration, in: _Container(protocolAnalyzer))
     }
     
     @inlinable
     internal convenience init(
-        for syntacticFunction: SyntacticDeclaration,
+        for declaration: SyntacticDeclaration,
         in structureAnalyzer: _StructureAnalyzer
     ) throws(SemanticAnalysisError) {
-        try self.init(for: syntacticFunction, in: _Container(structureAnalyzer))
+        try self.init(for: declaration, in: _Container(structureAnalyzer))
     }
     
     @inlinable
     internal func declareSemanticFunction() throws(SemanticAnalysisError) {
-        guard case let .function(name, isExternal, _, syntacticReturnType, _) = _syntacticFunction.kind else {
+        guard case let .function(name, isExternal, parameters, returnType, _) = _syntacticFunction.kind else {
             preconditionFailure("The declaration is not a function declaration")
         }
         precondition(_semanticFunction == nil, "The function \"\(name)\" is already declared")
@@ -80,8 +77,8 @@ internal final class _FunctionAnalyzer {
             name,
             accessLevel: _syntacticFunction.accessLevel,
             isExternal: isExternal,
-            parameters: <#T##[SemanticParameter]#>,
-            returnType: try _container._moduleAnalyzer._semanticType(for: syntacticReturnType),
+            parameters: try _container.moduleAnalyzer._semanticParameters(for: parameters),
+            returnType: try _container.moduleAnalyzer._semanticType(for: returnType),
             at: _syntacticFunction.location
         )
     }

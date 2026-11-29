@@ -9,15 +9,12 @@ internal enum _PropertyAnalyzer {
 extension _PropertyAnalyzer {
     
     @inlinable
-    internal init(
-        for syntacticDeclaration: SyntacticDeclaration,
-        in container: _Container
-    ) throws(SemanticAnalysisError) {
-        self = switch syntacticDeclaration.kind {
+    internal init(for declaration: SyntacticDeclaration, in container: _Container) throws(SemanticAnalysisError) {
+        self = switch declaration.kind {
         case .constant:
-            .constantAnalyzer(try _ConstantAnalyzer(for: syntacticDeclaration, in: container))
+            .constantAnalyzer(try _ConstantAnalyzer(for: declaration, in: container))
         case .variable:
-            .variableAnalyzer(try _VariableAnalyzer(for: syntacticDeclaration, in: container))
+            .variableAnalyzer(try _VariableAnalyzer(for: declaration, in: container))
         default:
             preconditionFailure("The declaration is not a property")
         }
@@ -25,17 +22,17 @@ extension _PropertyAnalyzer {
     
     @inlinable
     internal init(
-        for syntacticDeclaration: SyntacticDeclaration,
+        for declaration: SyntacticDeclaration,
         in protocolAnalyzer: _ProtocolAnalyzer
     ) throws(SemanticAnalysisError) {
-        try self.init(for: syntacticDeclaration, in: _Container(protocolAnalyzer))
+        try self.init(for: declaration, in: _Container(protocolAnalyzer))
     }
     
     @inlinable
     internal init(
-        for syntacticDeclaration: SyntacticDeclaration,
+        for declaration: SyntacticDeclaration,
         in structureAnalyzer: _StructureAnalyzer
     ) throws(SemanticAnalysisError) {
-        try self.init(for: syntacticDeclaration, in: _Container(structureAnalyzer))
+        try self.init(for: declaration, in: _Container(structureAnalyzer))
     }
 }

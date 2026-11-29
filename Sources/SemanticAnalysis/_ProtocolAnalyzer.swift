@@ -32,11 +32,11 @@ internal final class _ProtocolAnalyzer {
     internal var _isDeclaringProtocol = false
     
     @inlinable
-    internal init(for syntacticProtocol: SyntacticDeclaration, in moduleAnalyzer: _ModuleAnalyzer) {
-        guard case .protocol = syntacticProtocol.kind else {
+    internal init(for declaration: SyntacticDeclaration, in moduleAnalyzer: _ModuleAnalyzer) {
+        guard case .protocol = declaration.kind else {
             preconditionFailure("The declaration is not a protocol declaration")
         }
-        self._syntacticProtocol = syntacticProtocol
+        self._syntacticProtocol = declaration
         self._moduleAnalyzer = moduleAnalyzer
     }
     
@@ -70,7 +70,7 @@ internal final class _ProtocolAnalyzer {
     
     @inlinable
     internal func declareSemanticProtocol() throws(SemanticAnalysisError) {
-        guard case let .protocol(name, syntacticConformances, _) = _syntacticProtocol.kind else {
+        guard case let .protocol(name, conformances, _) = _syntacticProtocol.kind else {
             preconditionFailure("The declaration is not a protocol declaration")
         }
         guard let _moduleAnalyzer else {
@@ -87,7 +87,7 @@ internal final class _ProtocolAnalyzer {
         _semanticProtocol = SemanticProtocol(
             name,
             accessLevel: _syntacticProtocol.accessLevel,
-            conformances: try _moduleAnalyzer._semanticConformances(for: syntacticConformances),
+            conformances: try _moduleAnalyzer._semanticConformances(for: conformances),
             at: _syntacticProtocol.location
         )
     }

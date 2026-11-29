@@ -44,7 +44,7 @@ extension _Container {
     }
     
     @inlinable
-    internal var _moduleAnalyzer: _ModuleAnalyzer {
+    internal var moduleAnalyzer: _ModuleAnalyzer {
         let moduleAnalyzer = switch self {
         case let .moduleAnalyzer(moduleAnalyzer):
             moduleAnalyzer.object

@@ -14,55 +14,55 @@ internal final class _InitializerAnalyzer {
     internal var _semanticInitializer: SemanticInitializer?
     
     @inlinable
-    internal init(
-        for syntacticInitializer: SyntacticDeclaration,
-        in container: _Container
-    ) throws(SemanticAnalysisError) {
-        guard case let .initializer(_, body) = syntacticInitializer.kind else {
+    internal init(for declaration: SyntacticDeclaration, in container: _Container) throws(SemanticAnalysisError) {
+        guard case let .initializer(_, body) = declaration.kind else {
             preconditionFailure("The declaration is not an initializer declaration")
         }
         guard let syntacticContainer = container.syntacticDeclaration else {
             preconditionFailure("The initializer is declared in a module")
         }
-        if syntacticContainer.accessLevel == .private, syntacticInitializer.accessLevel == .public {
+        if syntacticContainer.accessLevel == .private, declaration.accessLevel == .public {
             throw switch syntacticContainer.kind {
             case .protocol:
-                .publicMemberDeclaredInPrivateProtocol(at: syntacticInitializer.location)
+                .publicMemberDeclaredInPrivateProtocol(at: declaration.location)
             case .structure:
-                .publicMemberDeclaredInPrivateStructure(at: syntacticInitializer.location)
+                .publicMemberDeclaredInPrivateStructure(at: declaration.location)
             default:
                 preconditionFailure("The initializer is not declared in a protocol or structure")
             }
         }
         if case .structure = syntacticContainer.kind, body == nil {
-            throw .initializerWithNoBodyInStructure(at: syntacticInitializer.location)
+            throw .initializerWithNoBodyInStructure(at: declaration.location)
         }
-        self._syntacticInitializer = syntacticInitializer
+        self._syntacticInitializer = declaration
         self._container = container
     }
     
     @inlinable
     internal convenience init(
-        for syntacticInitializer: SyntacticDeclaration,
+        for declaration: SyntacticDeclaration,
         in protocolAnalyzer: _ProtocolAnalyzer
     ) throws(SemanticAnalysisError) {
-        try self.init(for: syntacticInitializer, in: _Container(protocolAnalyzer))
+        try self.init(for: declaration, in: _Container(protocolAnalyzer))
     }
     
     @inlinable
     internal convenience init(
-        for syntacticInitializer: SyntacticDeclaration,
+        for declaration: SyntacticDeclaration,
         in structureAnalyzer: _StructureAnalyzer
     ) throws(SemanticAnalysisError) {
-        try self.init(for: syntacticInitializer, in: _Container(structureAnalyzer))
+        try self.init(for: declaration, in: _Container(structureAnalyzer))
     }
     
     @inlinable
     internal func declareSemanticInitializer() throws(SemanticAnalysisError) {
+        guard case let .initializer(parameters, _) = _syntacticInitializer.kind else {
+            preconditionFailure("The declaration is not an initializer declaration")
+        }
         precondition(_semanticInitializer == nil, "The initializer is already declared")
         _semanticInitializer = SemanticInitializer(
             accessLevel: _syntacticInitializer.accessLevel,
-            parameters: <#T##[SemanticParameter]#>,
+            parameters: try _container.moduleAnalyzer._semanticParameters(for: parameters),
             at: _syntacticInitializer.location
         )
     }
