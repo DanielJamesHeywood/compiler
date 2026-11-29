@@ -76,7 +76,7 @@ internal final class _ProtocolAnalyzer {
         guard let _moduleAnalyzer else {
             preconditionFailure("The module analyzer has been deallocated")
         }
-        precondition(_semanticProtocol == nil, "The protocol \"\(name)\" is already defined")
+        precondition(_semanticProtocol == nil, "The protocol \"\(name)\" is already declared")
         _semanticProtocol = SemanticProtocol(
             name,
             accessLevel: _syntacticProtocol.accessLevel,
