@@ -169,6 +169,21 @@ internal final class _ModuleAnalyzer {
     
     @inlinable
     internal func analyzeDeclarations() throws(SemanticAnalysisError) {
+        for protocolAnalyzer in _protocolAnalyzersForNames.values {
+            try protocolAnalyzer.defineSemanticProtocol()
+        }
+        for structureAnalyzer in _structureAnalyzersForNames.values {
+            try structureAnalyzer.defineSemanticStructure()
+        }
+        for constantAnalyzer in _constantAnalyzersForNames.values where constantAnalyzer._semanticConstant == nil {
+            try constantAnalyzer.defineSemanticConstant()
+        }
+        for variableAnalyzer in _variableAnalyzersForNames.values where variableAnalyzer._semanticVariable == nil {
+            try variableAnalyzer.defineSemanticVariable()
+        }
+        for functionAnalyzer in _functionAnalyzers {
+            try functionAnalyzer.defineSemanticFunction()
+        }
     }
     
     @inlinable
