@@ -76,12 +76,7 @@ public struct SemanticExpression {
         passing arguments: [SemanticArgument],
         at location: SourceLocation?
     ) -> SemanticExpression {
-        precondition(!initializers.isEmpty, "The call has no initializers")
-        precondition(
-            initializers.allSatisfy { initializer in arguments.count == initializer.parameters.count },
-            "The initializers do not all have exactly \(arguments.count) parameters"
-        )
-        return SemanticExpression(
+        SemanticExpression(
             _kind: .call(toInitializerFrom: set, passing: arguments),
             at: location
         )
