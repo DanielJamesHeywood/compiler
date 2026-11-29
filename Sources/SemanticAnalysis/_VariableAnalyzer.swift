@@ -58,6 +58,9 @@ internal final class _VariableAnalyzer {
         guard case let .variable(name, isExternal, syntacticType, syntacticInitialValue) = _syntacticVariable.kind else {
             preconditionFailure("The declaration is not a variable")
         }
+        guard !_isDefiningVariable else {
+            throw <#T##SemanticAnalysisError#>
+        }
         _semanticVariable = SemanticVariable(
             name,
             accessLevel: _syntacticVariable.accessLevel,

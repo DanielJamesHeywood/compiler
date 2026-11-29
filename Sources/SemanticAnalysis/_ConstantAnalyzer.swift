@@ -58,6 +58,9 @@ internal final class _ConstantAnalyzer {
         guard case let .variable(name, isExternal, syntacticType, syntacticInitialValue) = _syntacticConstant.kind else {
             preconditionFailure("The declaration is not a variable")
         }
+        guard !_isDefiningConstant else {
+            throw <#T##SemanticAnalysisError#>
+        }
         _semanticConstant = SemanticConstant(
             name,
             accessLevel: _syntacticConstant.accessLevel,
