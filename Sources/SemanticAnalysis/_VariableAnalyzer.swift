@@ -67,11 +67,12 @@ internal final class _VariableAnalyzer {
         defer {
             _isDefiningVariable = false
         }
+        let semanticType = try _container.moduleAnalyzer._semanticType(for: type)
         _semanticVariable = SemanticVariable(
             name,
             accessLevel: _syntacticVariable.accessLevel,
             isExternal: isExternal,
-            type: try _container.moduleAnalyzer._semanticType(for: type),
+            type: semanticType,
             initialValue: <#T##SemanticExpression?#>,
             at: _syntacticVariable.location
         )

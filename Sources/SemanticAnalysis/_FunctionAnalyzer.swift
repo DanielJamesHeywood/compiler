@@ -73,12 +73,14 @@ internal final class _FunctionAnalyzer {
             preconditionFailure("The declaration is not a function")
         }
         precondition(_semanticFunction == nil, "The function \"\(name)\" is already declared")
+        let semanticParameters = try _container.moduleAnalyzer._semanticParameters(for: parameters)
+        let semanticReturnType = try _container.moduleAnalyzer._semanticType(for: returnType)
         _semanticFunction = SemanticFunction(
             name,
             accessLevel: _syntacticFunction.accessLevel,
             isExternal: isExternal,
-            parameters: try _container.moduleAnalyzer._semanticParameters(for: parameters),
-            returnType: try _container.moduleAnalyzer._semanticType(for: returnType),
+            parameters: semanticParameters,
+            returnType: semanticReturnType,
             at: _syntacticFunction.location
         )
     }
