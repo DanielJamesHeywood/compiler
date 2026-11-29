@@ -81,6 +81,9 @@ internal final class _ProtocolAnalyzer {
             throw <#T##SemanticAnalysisError#>
         }
         _isDeclaringProtocol = true
+        defer {
+            _isDeclaringProtocol = false
+        }
         _semanticProtocol = SemanticProtocol(
             name,
             accessLevel: _syntacticProtocol.accessLevel,
@@ -89,7 +92,6 @@ internal final class _ProtocolAnalyzer {
             },
             at: _syntacticProtocol.location
         )
-        _isDeclaringProtocol = false
     }
     
     @inlinable
