@@ -44,9 +44,7 @@ internal final class _Analyzer {
     @inlinable
     internal init(for syntacticModules: [SyntacticModule]) {
         let syntacticModules = [_syntacticStandardLibrary] + syntacticModules
-        self._moduleAnalyzers = syntacticModules.map { syntacticModule in
-            _ModuleAnalyzer(for: syntacticModule, in: self)
-        }
+        self._moduleAnalyzers = syntacticModules.map { module in _ModuleAnalyzer(for: module, in: self) }
     }
     
     @inlinable
