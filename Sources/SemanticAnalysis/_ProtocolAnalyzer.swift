@@ -77,6 +77,10 @@ internal final class _ProtocolAnalyzer {
             preconditionFailure("The module analyzer has been deallocated")
         }
         precondition(_semanticProtocol == nil, "The protocol \"\(name)\" is already declared")
+        guard !_isDeclaringProtocol else {
+            throw <#T##SemanticAnalysisError#>
+        }
+        _isDeclaringProtocol = true
         _semanticProtocol = SemanticProtocol(
             name,
             accessLevel: _syntacticProtocol.accessLevel,
@@ -85,6 +89,7 @@ internal final class _ProtocolAnalyzer {
             },
             at: _syntacticProtocol.location
         )
+        _isDeclaringProtocol = false
     }
     
     @inlinable
