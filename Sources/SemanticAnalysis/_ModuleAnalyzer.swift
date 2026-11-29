@@ -187,6 +187,21 @@ internal final class _ModuleAnalyzer {
     }
     
     @inlinable
+    internal func takeSemanticProtocols() -> [SemanticProtocol] { [] }
+    
+    @inlinable
+    internal func takeSemanticStructures() -> [SemanticStructure] { [] }
+    
+    @inlinable
+    internal func takeSemanticConstants() -> [SemanticConstant] { [] }
+    
+    @inlinable
+    internal func takeSemanticVariables() -> [SemanticVariable] { [] }
+    
+    @inlinable
+    internal func takeSemanticFunctions() -> [SemanticFunction] { [] }
+    
+    @inlinable
     internal func _semanticType(
         for type: SyntacticType
     ) throws(SemanticAnalysisError) -> SemanticType {

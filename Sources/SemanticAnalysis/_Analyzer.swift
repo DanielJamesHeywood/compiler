@@ -62,19 +62,29 @@ internal final class _Analyzer {
     }
     
     @inlinable
-    internal func takeSemanticProtocols() -> [SemanticProtocol] { [] }
+    internal func takeSemanticProtocols() -> [SemanticProtocol] {
+        _moduleAnalyzers.flatMap { moduleAnalyzer in moduleAnalyzer.takeSemanticProtocols() }
+    }
     
     @inlinable
-    internal func takeSemanticStructures() -> [SemanticStructure] { [] }
+    internal func takeSemanticStructures() -> [SemanticStructure] {
+        _moduleAnalyzers.flatMap { moduleAnalyzer in moduleAnalyzer.takeSemanticStructures() }
+    }
     
     @inlinable
-    internal func takeSemanticConstants() -> [SemanticConstant] { [] }
+    internal func takeSemanticConstants() -> [SemanticConstant] {
+        _moduleAnalyzers.flatMap { moduleAnalyzer in moduleAnalyzer.takeSemanticConstants() }
+    }
     
     @inlinable
-    internal func takeSemanticVariables() -> [SemanticVariable] { [] }
+    internal func takeSemanticVariables() -> [SemanticVariable] {
+        _moduleAnalyzers.flatMap { moduleAnalyzer in moduleAnalyzer.takeSemanticVariables() }
+    }
     
     @inlinable
-    internal func takeSemanticFunctions() -> [SemanticFunction] { [] }
+    internal func takeSemanticFunctions() -> [SemanticFunction] {
+        _moduleAnalyzers.flatMap { moduleAnalyzer in moduleAnalyzer.takeSemanticFunctions() }
+    }
     
     @inlinable
     internal func _insertExternalName(_ name: Identifier, at location: SourceLocation?) throws(SemanticAnalysisError) {
