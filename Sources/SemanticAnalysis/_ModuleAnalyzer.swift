@@ -168,6 +168,10 @@ internal final class _ModuleAnalyzer {
     }
     
     @inlinable
+    internal func analyzeDeclarations() throws(SemanticAnalysisError) {
+    }
+    
+    @inlinable
     internal func _semanticType(
         for type: SyntacticType
     ) throws(SemanticAnalysisError) -> SemanticType {

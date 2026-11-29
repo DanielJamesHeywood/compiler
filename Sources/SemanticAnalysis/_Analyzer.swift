@@ -55,6 +55,13 @@ internal final class _Analyzer {
     }
     
     @inlinable
+    internal func analyzeDeclarations() throws(SemanticAnalysisError) {
+        for moduleAnalyzer in _moduleAnalyzers {
+            try moduleAnalyzer.analyzeDeclarations()
+        }
+    }
+    
+    @inlinable
     internal func takeSemanticProtocols() -> [SemanticProtocol] { [] }
     
     @inlinable
@@ -67,8 +74,7 @@ internal final class _Analyzer {
     internal func takeSemanticVariables() -> [SemanticVariable] { [] }
     
     @inlinable
-    internal func analyzeDeclarations() throws(SemanticAnalysisError) {
-    }
+    internal func takeSemanticFunctions() -> [SemanticFunction] { [] }
     
     @inlinable
     internal func _insertExternalName(_ name: Identifier, at location: SourceLocation?) throws(SemanticAnalysisError) {
