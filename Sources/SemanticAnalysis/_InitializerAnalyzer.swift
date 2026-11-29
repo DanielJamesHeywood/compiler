@@ -56,4 +56,14 @@ internal final class _InitializerAnalyzer {
     ) throws(SemanticAnalysisError) {
         try self.init(for: syntacticInitializer, in: _Container(structureAnalyzer))
     }
+    
+    @inlinable
+    internal func declareSemanticInitializer() throws(SemanticAnalysisError) {
+        precondition(_semanticInitializer == nil, "The initializer is already declared")
+        _semanticInitializer = SemanticInitializer(
+            accessLevel: _syntacticInitializer.accessLevel,
+            parameters: <#T##[SemanticParameter]#>,
+            at: _syntacticInitializer.location
+        )
+    }
 }

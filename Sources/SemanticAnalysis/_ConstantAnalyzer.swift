@@ -56,7 +56,7 @@ internal final class _ConstantAnalyzer {
     
     @inlinable
     internal func defineSemanticConstant() throws(SemanticAnalysisError) {
-        guard case let .variable(name, isExternal, syntacticType, syntacticInitialValue) = _syntacticConstant.kind else {
+        guard case let .variable(name, isExternal, _, _) = _syntacticConstant.kind else {
             preconditionFailure("The declaration is not a variable")
         }
         precondition(_semanticConstant == nil, "The constant \"\(name)\" is already defined")
