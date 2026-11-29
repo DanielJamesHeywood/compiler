@@ -73,20 +73,21 @@ internal final class _LLVMFunctionGenerator {
             guard let structure = initializer.containingStructure else {
                 preconditionFailure("The initializer is not a member of a structure")
             }
-            _llvmValueForSelf = LLVMPoisonValue(type: _moduleGenerator._llvmStructureType(for: structure))
             for (index, parameter) in initializer.parameters.enumerated() {
                 _llvmArgumentsForParameters[parameter] = llvmFunction.argument(at: index)
             }
             _llvmBuilder.position(atEndOf: llvmFunction.appendBasicBlock())
+            var llvmValueForSelf = LLVMPoisonValue(type: _moduleGenerator._llvmStructureType(for: structure)) as LLVMValue
             for property in structure.properties {
                 if let initialValue = property.initialValue {
-                    _llvmValueForSelf = _llvmBuilder.buildInsertion(
+                    llvmValueForSelf = _llvmBuilder.buildInsertion(
                         of: _llvmValue(for: initialValue),
-                        intoAggregate: _llvmValueForSelf.unsafelyUnwrapped,
+                        intoAggregate: llvmValueForSelf,
                         at: _moduleGenerator._index(for: property)
                     )
                 }
             }
+            _llvmValueForSelf = llvmValueForSelf
             for statement in body {
                 _generateIR(for: statement)
             }
