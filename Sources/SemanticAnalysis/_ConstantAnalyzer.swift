@@ -63,6 +63,7 @@ internal final class _ConstantAnalyzer {
         guard !_isDefiningConstant else {
             throw <#T##SemanticAnalysisError#>
         }
+        _isDefiningConstant = true
         _semanticConstant = SemanticConstant(
             name,
             accessLevel: _syntacticConstant.accessLevel,
@@ -71,5 +72,6 @@ internal final class _ConstantAnalyzer {
             initialValue: <#T##SemanticExpression?#>,
             at: _syntacticConstant.location
         )
+        _isDefiningConstant = false
     }
 }

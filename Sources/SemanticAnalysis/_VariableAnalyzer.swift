@@ -63,6 +63,7 @@ internal final class _VariableAnalyzer {
         guard !_isDefiningVariable else {
             throw <#T##SemanticAnalysisError#>
         }
+        _isDefiningVariable = true
         _semanticVariable = SemanticVariable(
             name,
             accessLevel: _syntacticVariable.accessLevel,
@@ -71,5 +72,6 @@ internal final class _VariableAnalyzer {
             initialValue: <#T##SemanticExpression?#>,
             at: _syntacticVariable.location
         )
+        _isDefiningVariable = false
     }
 }

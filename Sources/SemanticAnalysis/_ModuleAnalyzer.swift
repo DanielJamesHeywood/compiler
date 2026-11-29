@@ -168,28 +168,39 @@ internal final class _ModuleAnalyzer {
     }
     
     @inlinable
-    internal func _semanticType(for syntacticType: SyntacticType) throws(SemanticAnalysisError) -> SemanticType {
+    internal func _semanticType(
+        for syntacticType: SyntacticType
+    ) throws(SemanticAnalysisError) -> SemanticType {
         switch syntacticType.kind {
         case .identifier, .member:
-            let structureAnalyzer = try _structureAnalyzer(for: syntacticType)
-            if structureAnalyzer._semanticStructure == nil {
-                try structureAnalyzer.declareSemanticStructure()
-            }
-            return .structure(structureAnalyzer._semanticStructure.unsafelyUnwrapped, at: syntacticType.location)
+            .structure(try _semanticStructure(for: syntacticType), at: syntacticType.location)
         case let .integerPrimitive(bitWidth):
-            return .integerPrimitive(bitWidth: bitWidth, at: syntacticType.location)
+            .integerPrimitive(bitWidth: bitWidth, at: syntacticType.location)
         case let .bytePrimitive(bitWidth):
-            return .bytePrimitive(bitWidth: bitWidth, at: syntacticType.location)
+            .bytePrimitive(bitWidth: bitWidth, at: syntacticType.location)
         }
     }
     
     @inlinable
-    internal func _semanticProtocol(for syntacticType: SyntacticType) throws(SemanticAnalysisError) -> SemanticProtocol {
+    internal func _semanticProtocol(
+        for syntacticType: SyntacticType
+    ) throws(SemanticAnalysisError) -> SemanticProtocol {
         let protocolAnalyzer = try _protocolAnalyzer(for: syntacticType)
         if protocolAnalyzer._semanticProtocol == nil {
             try protocolAnalyzer.declareSemanticProtocol()
         }
         return protocolAnalyzer._semanticProtocol.unsafelyUnwrapped
+    }
+    
+    @inlinable
+    internal func _semanticStructure(
+        for syntacticType: SyntacticType
+    ) throws(SemanticAnalysisError) -> SemanticStructure {
+        let structureAnalyzer = try _structureAnalyzer(for: syntacticType)
+        if structureAnalyzer._semanticStructure == nil {
+            try structureAnalyzer.declareSemanticStructure()
+        }
+        return structureAnalyzer._semanticStructure.unsafelyUnwrapped
     }
     
     @inlinable
