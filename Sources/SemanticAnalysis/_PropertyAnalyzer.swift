@@ -35,4 +35,14 @@ extension _PropertyAnalyzer {
     ) throws(SemanticAnalysisError) {
         try self.init(for: declaration, in: _Container(structureAnalyzer))
     }
+    
+    @inlinable
+    internal func defineSemanticProperty() throws(SemanticAnalysisError) {
+        switch self {
+        case let .constantAnalyzer(constantAnalyzer):
+            try constantAnalyzer.defineSemanticConstant()
+        case let .variableAnalyzer(variableAnalyzer):
+            try variableAnalyzer.defineSemanticVariable()
+        }
+    }
 }
