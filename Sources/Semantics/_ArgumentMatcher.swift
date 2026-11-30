@@ -2,7 +2,7 @@
 internal final class _ArgumentMatcher {
     
     @usableFromInline
-    internal struct IndexPair: Hashable {
+    internal struct _Position: Hashable {
         
         @usableFromInline
         internal let argumentIndex: Int
@@ -26,7 +26,7 @@ internal final class _ArgumentMatcher {
     internal let _parameters: [SemanticParameter]
     
     @usableFromInline
-    internal var _unpassableIndexPairs = [] as Set<IndexPair>
+    internal var _unmatchablePositions = [] as Set<_Position>
     
     @inlinable
     internal init(passing arguments: [SemanticArgument], for parameters: [SemanticParameter]) {
@@ -35,14 +35,14 @@ internal final class _ArgumentMatcher {
     }
     
     @inlinable
-    internal var canPassUnambiguously: Bool {
+    internal var canMatchArgumentsUnambiguously: Bool {
         var argumentIndex = _arguments.startIndex
         for (parameterIndex, parameter) in _parameters.enumerated() {
             let canPassArgument = argumentIndex < _arguments.endIndex
                 && _arguments[argumentIndex].label == parameter._argumentLabel
-                && _canPass(argumentsFrom: argumentIndex + 1, forParametersFrom: parameterIndex + 1)
+                && _canMatch(argumentsFrom: argumentIndex + 1, toParametersFrom: parameterIndex + 1)
             let canOmitArgument = parameter.defaultValue != nil
-                && _canPass(argumentsFrom: argumentIndex, forParametersFrom: parameterIndex + 1)
+                && _canMatch(argumentsFrom: argumentIndex, toParametersFrom: parameterIndex + 1)
             guard canPassArgument != canOmitArgument else {
                 return false
             }
@@ -60,29 +60,27 @@ internal final class _ArgumentMatcher {
         for (parameterIndex, parameter) in _parameters.enumerated() {
             let canPassArgument = argumentIndex < _arguments.endIndex
                 && _arguments[argumentIndex].label == parameter._argumentLabel
-                && _canPass(argumentsFrom: argumentIndex + 1, forParametersFrom: parameterIndex + 1)
+                && _canMatch(argumentsFrom: argumentIndex + 1, toParametersFrom: parameterIndex + 1)
             let canOmitArgument = parameter.defaultValue != nil
-                && _canPass(argumentsFrom: argumentIndex, forParametersFrom: parameterIndex + 1)
-            let parameterValue: SemanticExpression
+                && _canMatch(argumentsFrom: argumentIndex, toParametersFrom: parameterIndex + 1)
             if canPassArgument && !canOmitArgument {
-                parameterValue = _arguments[argumentIndex].value
+                parameterValues.append(_arguments[argumentIndex].value)
                 argumentIndex += 1
             } else if !canPassArgument && canOmitArgument {
-                parameterValue = parameter.defaultValue.unsafelyUnwrapped
+                parameterValues.append(parameter.defaultValue.unsafelyUnwrapped)
             } else {
-                preconditionFailure("The arguments cannot be passed unambiguously for the parameters")
+                preconditionFailure("The arguments cannot be matched unambiguously to the parameters")
             }
-            parameterValues.append(parameterValue)
         }
         precondition(
             argumentIndex == _arguments.endIndex,
-            "The arguments cannot be passed unambiguously for the parameters"
+            "The arguments cannot be matched unambiguously to the parameters"
         )
         return parameterValues
     }
     
     @inlinable
-    internal func _canPass(argumentsFrom argumentIndex: Int, forParametersFrom parameterIndex: Int) -> Bool {
+    internal func _canMatch(argumentsFrom argumentIndex: Int, toParametersFrom parameterIndex: Int) -> Bool {
         precondition(
             argumentIndex <= _arguments.endIndex,
             "Expected an argument index of at most \(_arguments.endIndex), but got \(argumentIndex)"
@@ -91,20 +89,20 @@ internal final class _ArgumentMatcher {
             parameterIndex <= _parameters.endIndex,
             "Expected a parameter index of at most \(_parameters.endIndex), but got \(parameterIndex)"
         )
-        let indexPair = IndexPair(argumentIndex: argumentIndex, parameterIndex: parameterIndex)
-        guard !_unpassableIndexPairs.contains(indexPair) else {
+        let position = _Position(argumentIndex: argumentIndex, parameterIndex: parameterIndex)
+        guard !_unmatchablePositions.contains(position) else {
             return false
         }
-        let canPass = if parameterIndex < _parameters.endIndex {
+        let canMatch = if parameterIndex < _parameters.endIndex {
             argumentIndex < _arguments.endIndex
                 && _arguments[argumentIndex].label == _parameters[parameterIndex]._argumentLabel
-                && _canPass(argumentsFrom: argumentIndex + 1, forParametersFrom: parameterIndex + 1)
+                && _canMatch(argumentsFrom: argumentIndex + 1, toParametersFrom: parameterIndex + 1)
                 || _parameters[parameterIndex].defaultValue != nil
-                && _canPass(argumentsFrom: argumentIndex, forParametersFrom: parameterIndex + 1)
+                && _canMatch(argumentsFrom: argumentIndex, toParametersFrom: parameterIndex + 1)
         } else { argumentIndex == _arguments.endIndex }
-        if !canPass {
-            _unpassableIndexPairs.insert(indexPair)
+        if !canMatch {
+            _unmatchablePositions.insert(position)
         }
-        return canPass
+        return canMatch
     }
 }
