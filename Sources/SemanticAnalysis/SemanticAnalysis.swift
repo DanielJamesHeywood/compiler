@@ -7,12 +7,11 @@ extension SemanticModule {
     public convenience init(analyzing modules: [SyntacticModule]) throws(SemanticAnalysisError) {
         let analyzer = _Analyzer(for: modules)
         try analyzer.registerDeclarations()
-        try analyzer.analyzeDeclarations()
         self.init()
-        self.protocols = analyzer.takeSemanticProtocols()
-        self.structures = analyzer.takeSemanticStructures()
-        self.constants = analyzer.takeSemanticConstants()
-        self.variables = analyzer.takeSemanticVariables()
-        self.functions = analyzer.takeSemanticFunctions()
+        self.protocols = analyzer.semanticProtocols
+        self.structures = analyzer.semanticStructures
+        self.constants = analyzer.semanticConstants
+        self.variables = analyzer.semanticVariables
+        self.functions = analyzer.semanticFunctions
     }
 }

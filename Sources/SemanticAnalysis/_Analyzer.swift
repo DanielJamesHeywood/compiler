@@ -21,13 +21,13 @@ internal final class _Analyzer {
     internal var _publicVariableAnalyzersForNames = [:] as [Identifier: _VariableAnalyzer]
     
     @usableFromInline
-    internal var _privateNonFunctionNames = [] as Set<Identifier>
-    
-    @usableFromInline
     internal var _privateFunctionNames = [] as Set<Identifier>
     
     @usableFromInline
     internal var _publicFunctionNames = [] as Set<Identifier>
+    
+    @usableFromInline
+    internal var _privateNonFunctionNames = [] as Set<Identifier>
     
     @usableFromInline
     internal var _externalNames = [] as Set<Identifier>
@@ -46,36 +46,19 @@ internal final class _Analyzer {
     }
     
     @inlinable
-    internal func analyzeDeclarations() throws(SemanticAnalysisError) {
-        for moduleAnalyzer in _moduleAnalyzers {
-            try moduleAnalyzer.analyzeDeclarations()
-        }
-    }
+    internal var semanticProtocols: [SemanticProtocol] { _moduleAnalyzers.flatMap(\.semanticProtocols) }
     
     @inlinable
-    internal func takeSemanticProtocols() -> [SemanticProtocol] {
-        _moduleAnalyzers.flatMap { moduleAnalyzer in moduleAnalyzer.takeSemanticProtocols() }
-    }
+    internal var semanticStructures: [SemanticStructure] { _moduleAnalyzers.flatMap(\.semanticStructures) }
     
     @inlinable
-    internal func takeSemanticStructures() -> [SemanticStructure] {
-        _moduleAnalyzers.flatMap { moduleAnalyzer in moduleAnalyzer.takeSemanticStructures() }
-    }
+    internal var semanticConstants: [SemanticConstant] { _moduleAnalyzers.flatMap(\.semanticConstants) }
     
     @inlinable
-    internal func takeSemanticConstants() -> [SemanticConstant] {
-        _moduleAnalyzers.flatMap { moduleAnalyzer in moduleAnalyzer.takeSemanticConstants() }
-    }
+    internal var semanticVariables: [SemanticVariable] { _moduleAnalyzers.flatMap(\.semanticVariables) }
     
     @inlinable
-    internal func takeSemanticVariables() -> [SemanticVariable] {
-        _moduleAnalyzers.flatMap { moduleAnalyzer in moduleAnalyzer.takeSemanticVariables() }
-    }
-    
-    @inlinable
-    internal func takeSemanticFunctions() -> [SemanticFunction] {
-        _moduleAnalyzers.flatMap { moduleAnalyzer in moduleAnalyzer.takeSemanticFunctions() }
-    }
+    internal var semanticFunctions: [SemanticFunction] { _moduleAnalyzers.flatMap(\.semanticFunctions) }
     
     @inlinable
     internal func _insertExternalName(_ name: Identifier, at location: SourceLocation?) throws(SemanticAnalysisError) {
@@ -87,58 +70,28 @@ internal final class _Analyzer {
     
     @inlinable
     internal func _hasDeclaration(named name: Identifier) -> Bool {
-        _hasNonFunctionDeclaration(named: name)
-            || _hasFunction(named: name)
+        _privateFunctionNames.contains(name)
+            || _publicFunctionNames.contains(name)
+            || _hasNonFunctionDeclaration(named: name)
     }
     
     @inlinable
     internal func _hasPublicDeclaration(named name: Identifier) -> Bool {
-        _hasPublicNonFunctionDeclaration(named: name)
-            || _hasPublicFunction(named: name)
-    }
-    
-    @inlinable
-    internal func _hasNonFunctionDeclaration(named name: Identifier) -> Bool {
-        _hasPrivateNonFunctionDeclaration(named: name)
+        _publicFunctionNames.contains(name)
             || _hasPublicNonFunctionDeclaration(named: name)
     }
     
     @inlinable
-    internal func _hasPrivateNonFunctionDeclaration(named name: Identifier) -> Bool {
+    internal func _hasNonFunctionDeclaration(named name: Identifier) -> Bool {
         _privateNonFunctionNames.contains(name)
+            || _hasPublicNonFunctionDeclaration(named: name)
     }
     
     @inlinable
     internal func _hasPublicNonFunctionDeclaration(named name: Identifier) -> Bool {
-        _hasPublicTypeDeclaration(named: name)
-            || _hasPublicConstantOrVariable(named: name)
-    }
-    
-    @inlinable
-    internal func _hasPublicTypeDeclaration(named name: Identifier) -> Bool {
         _publicProtocolAnalyzersForNames.keys.contains(name)
             || _publicStructureAnalyzersForNames.keys.contains(name)
-    }
-    
-    @inlinable
-    internal func _hasPublicConstantOrVariable(named name: Identifier) -> Bool {
-        _publicConstantAnalyzersForNames.keys.contains(name)
+            || _publicConstantAnalyzersForNames.keys.contains(name)
             || _publicVariableAnalyzersForNames.keys.contains(name)
-    }
-    
-    @inlinable
-    internal func _hasFunction(named name: Identifier) -> Bool {
-        _hasPrivateFunction(named: name)
-            || _hasPublicFunction(named: name)
-    }
-    
-    @inlinable
-    internal func _hasPrivateFunction(named name: Identifier) -> Bool {
-        _privateFunctionNames.contains(name)
-    }
-    
-    @inlinable
-    internal func _hasPublicFunction(named name: Identifier) -> Bool {
-        _publicFunctionNames.contains(name)
     }
 }

@@ -42,20 +42,4 @@ extension _Container {
             return structureAnalyzer._syntacticStructure
         }
     }
-    
-    @inlinable
-    internal var moduleAnalyzer: _ModuleAnalyzer {
-        let moduleAnalyzer = switch self {
-        case let .moduleAnalyzer(moduleAnalyzer):
-            moduleAnalyzer.object
-        case let .protocolAnalyzer(protocolAnalyzer):
-            protocolAnalyzer.object?._moduleAnalyzer
-        case let .structureAnalyzer(structureAnalyzer):
-            structureAnalyzer.object?._moduleAnalyzer
-        }
-        guard let moduleAnalyzer else {
-            preconditionFailure("The module analyzer has been deallocated")
-        }
-        return moduleAnalyzer
-    }
 }

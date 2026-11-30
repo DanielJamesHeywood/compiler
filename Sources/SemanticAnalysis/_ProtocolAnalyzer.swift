@@ -2,7 +2,6 @@ import OrderedCollections
 
 import Tokens
 import Syntax
-import Semantics
 
 @usableFromInline
 internal final class _ProtocolAnalyzer {
@@ -24,12 +23,6 @@ internal final class _ProtocolAnalyzer {
     
     @usableFromInline
     internal var _functionNames = [] as Set<Identifier>
-    
-    @usableFromInline
-    internal var _semanticProtocol: SemanticProtocol?
-    
-    @usableFromInline
-    internal var _isDeclaringProtocol = false
     
     @inlinable
     internal init(for declaration: SyntacticDeclaration, in moduleAnalyzer: _ModuleAnalyzer) {
@@ -57,7 +50,7 @@ internal final class _ProtocolAnalyzer {
             case .initializer:
                 _initializerAnalyzers.append(try _InitializerAnalyzer(for: member, in: self))
             case let .function(name, _, _, _, _):
-                guard !_hasConstantOrVariable(named: name) else {
+                guard !_hasNonFunctionDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name, at: member.location)
                 }
                 _functionAnalyzers.append(try _FunctionAnalyzer(for: member, in: self))
@@ -67,66 +60,12 @@ internal final class _ProtocolAnalyzer {
     }
     
     @inlinable
-    internal func declareSemanticProtocol() throws(SemanticAnalysisError) {
-        guard case let .protocol(name, conformances, _) = _syntacticProtocol.kind else {
-            preconditionFailure("The declaration is not a protocol")
-        }
-        guard let _moduleAnalyzer else {
-            preconditionFailure("The module analyzer has been deallocated")
-        }
-        precondition(_semanticProtocol == nil, "The protocol \"\(name)\" is already declared")
-        guard !_isDeclaringProtocol else {
-            throw .circularConformance(toProtocolNamed: name, at: _syntacticProtocol.location)
-        }
-        _isDeclaringProtocol = true
-        defer {
-            _isDeclaringProtocol = false
-        }
-        _semanticProtocol = SemanticProtocol(
-            name,
-            accessLevel: _syntacticProtocol.accessLevel,
-            conformances: try _moduleAnalyzer._semanticConformances(for: conformances),
-            at: _syntacticProtocol.location
-        )
-    }
-    
-    @inlinable
-    internal func defineSemanticProtocol() throws(SemanticAnalysisError) {
-        if _semanticProtocol == nil {
-            try declareSemanticProtocol()
-        }
-        for propertyAnalyzer in _propertyAnalyzersForNames.values where propertyAnalyzer._semanticProperty == nil {
-            try propertyAnalyzer.defineSemanticProperty()
-        }
-        for initializerAnalyzer in _initializerAnalyzers {
-            try initializerAnalyzer.defineSemanticInitializer()
-        }
-        for functionAnalyzer in _functionAnalyzers {
-            try functionAnalyzer.defineSemanticFunction()
-        }
-        _semanticProtocol.unsafelyUnwrapped.properties = _propertyAnalyzersForNames.values.map { propertyAnalyzer in
-            propertyAnalyzer._semanticProperty.unsafelyUnwrapped
-        }
-        _semanticProtocol.unsafelyUnwrapped.initializers = _initializerAnalyzers.map { initializerAnalyzer in
-            initializerAnalyzer._semanticInitializer.unsafelyUnwrapped
-        }
-        _semanticProtocol.unsafelyUnwrapped.functions = _functionAnalyzers.map { functionAnalyzer in
-            functionAnalyzer._semanticFunction.unsafelyUnwrapped
-        }
-    }
-    
-    @inlinable
     internal func _hasDeclaration(named name: Identifier) -> Bool {
-        _hasConstantOrVariable(named: name) || _hasFunction(named: name)
+        _functionNames.contains(name) || _hasNonFunctionDeclaration(named: name)
     }
     
     @inlinable
-    internal func _hasConstantOrVariable(named name: Identifier) -> Bool {
+    internal func _hasNonFunctionDeclaration(named name: Identifier) -> Bool {
         _propertyAnalyzersForNames.keys.contains(name)
-    }
-    
-    @inlinable
-    internal func _hasFunction(named name: Identifier) -> Bool {
-        _functionNames.contains(name)
     }
 }

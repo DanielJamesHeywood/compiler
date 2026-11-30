@@ -1,5 +1,4 @@
 import Syntax
-import Semantics
 
 @usableFromInline
 internal final class _InitializerAnalyzer {
@@ -9,9 +8,6 @@ internal final class _InitializerAnalyzer {
     
     @usableFromInline
     internal let _container: _Container
-    
-    @usableFromInline
-    internal var _semanticInitializer: SemanticInitializer?
     
     @inlinable
     internal init(for declaration: SyntacticDeclaration, in container: _Container) throws(SemanticAnalysisError) {
@@ -52,25 +48,5 @@ internal final class _InitializerAnalyzer {
         in structureAnalyzer: _StructureAnalyzer
     ) throws(SemanticAnalysisError) {
         try self.init(for: declaration, in: _Container(structureAnalyzer))
-    }
-    
-    @inlinable
-    internal func declareSemanticInitializer() throws(SemanticAnalysisError) {
-        guard case let .initializer(parameters, _) = _syntacticInitializer.kind else {
-            preconditionFailure("The declaration is not an initializer")
-        }
-        precondition(_semanticInitializer == nil, "The initializer is already declared")
-        _semanticInitializer = SemanticInitializer(
-            accessLevel: _syntacticInitializer.accessLevel,
-            parameters: try _container.moduleAnalyzer._semanticParameters(for: parameters),
-            at: _syntacticInitializer.location
-        )
-    }
-    
-    @inlinable
-    internal func defineSemanticInitializer() throws(SemanticAnalysisError) {
-        if _semanticInitializer == nil {
-            try declareSemanticInitializer()
-        }
     }
 }

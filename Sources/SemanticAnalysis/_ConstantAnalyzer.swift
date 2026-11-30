@@ -1,6 +1,4 @@
-import Tokens
 import Syntax
-import Semantics
 
 @usableFromInline
 internal final class _ConstantAnalyzer {
@@ -10,12 +8,6 @@ internal final class _ConstantAnalyzer {
     
     @usableFromInline
     internal let _container: _Container
-    
-    @usableFromInline
-    internal var _semanticConstant: SemanticConstant?
-    
-    @usableFromInline
-    internal var _isDefiningConstant = false
     
     @inlinable
     internal init(for declaration: SyntacticDeclaration, in container: _Container) throws(SemanticAnalysisError) {
@@ -52,32 +44,5 @@ internal final class _ConstantAnalyzer {
         in moduleAnalyzer: _ModuleAnalyzer
     ) throws(SemanticAnalysisError) {
         try self.init(for: declaration, in: _Container(moduleAnalyzer))
-    }
-    
-    @inlinable
-    internal func defineSemanticConstant() throws(SemanticAnalysisError) {
-        guard case let .constant(name, isExternal, type, initialValue) = _syntacticConstant.kind else {
-            preconditionFailure("The declaration is not a constant")
-        }
-        precondition(_semanticConstant == nil, "The constant \"\(name)\" is already defined")
-        guard !_isDefiningConstant else {
-            throw .circularInitialValue(at: initialValue?.location)
-        }
-        _isDefiningConstant = true
-        defer {
-            _isDefiningConstant = false
-        }
-        let semanticType = try _container.moduleAnalyzer._semanticType(for: type)
-        let semanticInitialValue = if let initialValue {
-            try _container.moduleAnalyzer._semanticExpression(for: initialValue)
-        } else { nil as SemanticExpression? }
-        _semanticConstant = SemanticConstant(
-            name,
-            accessLevel: _syntacticConstant.accessLevel,
-            isExternal: isExternal,
-            type: semanticType,
-            initialValue: semanticInitialValue,
-            at: _syntacticConstant.location
-        )
     }
 }

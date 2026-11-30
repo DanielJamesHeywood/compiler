@@ -17,13 +17,6 @@ public struct SemanticAnalysisError: Hashable, Error {
         case nonExternalFunctionWithNoBody(named: Identifier)
         case initializerWithNoBodyInStructure
         case functionWithNoBodyInStructure(named: Identifier)
-        case circularConformance(toProtocolNamed: Identifier)
-        case circularInitialValue
-        case protocolUsedAsStructure(named: Identifier)
-        case structureUsedAsProtocol(named: Identifier)
-        case undeclaredIdentifier(Identifier)
-        case useOfInaccessibleProtocol(named: Identifier)
-        case useOfInaccessibleStructure(named: Identifier)
     }
     
     public let kind: Kind
@@ -124,61 +117,6 @@ public struct SemanticAnalysisError: Hashable, Error {
     ) -> SemanticAnalysisError {
         SemanticAnalysisError(_kind: .functionWithNoBodyInStructure(named: name), at: location)
     }
-    
-    @inlinable
-    public static func circularConformance(
-        toProtocolNamed name: Identifier,
-        at location: SourceLocation?
-    ) -> SemanticAnalysisError {
-        SemanticAnalysisError(_kind: .circularConformance(toProtocolNamed: name), at: location)
-    }
-    
-    @inlinable
-    public static func circularInitialValue(
-        at location: SourceLocation?
-    ) -> SemanticAnalysisError {
-        SemanticAnalysisError(_kind: .circularInitialValue, at: location)
-    }
-    
-    @inlinable
-    public static func protocolUsedAsStructure(
-        named name: Identifier,
-        at location: SourceLocation?
-    ) -> SemanticAnalysisError {
-        SemanticAnalysisError(_kind: .protocolUsedAsStructure(named: name), at: location)
-    }
-    
-    @inlinable
-    public static func structureUsedAsProtocol(
-        named name: Identifier,
-        at location: SourceLocation?
-    ) -> SemanticAnalysisError {
-        SemanticAnalysisError(_kind: .structureUsedAsProtocol(named: name), at: location)
-    }
-    
-    @inlinable
-    public static func undeclaredIdentifier(
-        _ name: Identifier,
-        at location: SourceLocation?
-    ) -> SemanticAnalysisError {
-        SemanticAnalysisError(_kind: .undeclaredIdentifier(name), at: location)
-    }
-    
-    @inlinable
-    public static func useOfInaccessibleProtocol(
-        named name: Identifier,
-        at location: SourceLocation?
-    ) -> SemanticAnalysisError {
-        SemanticAnalysisError(_kind: .useOfInaccessibleProtocol(named: name), at: location)
-    }
-    
-    @inlinable
-    public static func useOfInaccessibleStructure(
-        named name: Identifier,
-        at location: SourceLocation?
-    ) -> SemanticAnalysisError {
-        SemanticAnalysisError(_kind: .useOfInaccessibleStructure(named: name), at: location)
-    }
 }
 
 extension SemanticAnalysisError: CustomStringConvertible {
@@ -210,20 +148,6 @@ extension SemanticAnalysisError: CustomStringConvertible {
             "Initializer with no body in structure"
         case let .functionWithNoBodyInStructure(named: name):
             "Function '\(name)' with no body in structure"
-        case let .circularConformance(toProtocolNamed: name):
-            "Circular conformance to '\(name)'"
-        case .circularInitialValue:
-            "Circular initial value"
-        case let .protocolUsedAsStructure(named: name):
-            "Protocol '\(name)' used as structure"
-        case let .structureUsedAsProtocol(named: name):
-            "Structure '\(name)' used as protocol"
-        case let .undeclaredIdentifier(name):
-            "Undeclared identifier '\(name)'"
-        case let .useOfInaccessibleProtocol(named: name):
-            "Use of inaccessible protocol '\(name)'"
-        case let .useOfInaccessibleStructure(named: name):
-            "Use of inaccessible structure '\(name)'"
         }
         return if let location {
             "\(kindDescription) at line \(location.line), column \(location.column) in \(location.path)"

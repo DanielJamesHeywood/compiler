@@ -1,6 +1,4 @@
-import Tokens
 import Syntax
-import Semantics
 
 @usableFromInline
 internal final class _FunctionAnalyzer {
@@ -10,9 +8,6 @@ internal final class _FunctionAnalyzer {
     
     @usableFromInline
     internal let _container: _Container
-    
-    @usableFromInline
-    internal var _semanticFunction: SemanticFunction?
     
     @inlinable
     internal init(for declaration: SyntacticDeclaration, in container: _Container) throws(SemanticAnalysisError) {
@@ -65,30 +60,5 @@ internal final class _FunctionAnalyzer {
         in structureAnalyzer: _StructureAnalyzer
     ) throws(SemanticAnalysisError) {
         try self.init(for: declaration, in: _Container(structureAnalyzer))
-    }
-    
-    @inlinable
-    internal func declareSemanticFunction() throws(SemanticAnalysisError) {
-        guard case let .function(name, isExternal, parameters, returnType, _) = _syntacticFunction.kind else {
-            preconditionFailure("The declaration is not a function")
-        }
-        precondition(_semanticFunction == nil, "The function \"\(name)\" is already declared")
-        let semanticParameters = try _container.moduleAnalyzer._semanticParameters(for: parameters)
-        let semanticReturnType = try _container.moduleAnalyzer._semanticType(for: returnType)
-        _semanticFunction = SemanticFunction(
-            name,
-            accessLevel: _syntacticFunction.accessLevel,
-            isExternal: isExternal,
-            parameters: semanticParameters,
-            returnType: semanticReturnType,
-            at: _syntacticFunction.location
-        )
-    }
-    
-    @inlinable
-    internal func defineSemanticFunction() throws(SemanticAnalysisError) {
-        if _semanticFunction == nil {
-            try declareSemanticFunction()
-        }
     }
 }
