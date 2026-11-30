@@ -26,6 +26,11 @@ public final class SemanticInitializer {
     }
     
     @inlinable
+    public func canBeCalledUnambiguously(passing arguments: [SemanticArgument]) -> Bool {
+        _ArgumentMatcher(passing: arguments, for: parameters).canPassUnambiguously
+    }
+    
+    @inlinable
     public func parameterValues(passing arguments: [SemanticArgument]) -> [SemanticExpression] {
         _ArgumentMatcher(passing: arguments, for: parameters).parameterValues
     }

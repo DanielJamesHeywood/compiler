@@ -35,6 +35,25 @@ internal final class _ArgumentMatcher {
     }
     
     @inlinable
+    internal var canPassUnambiguously: Bool {
+        var argumentIndex = _arguments.startIndex
+        for (parameterIndex, parameter) in _parameters.enumerated() {
+            let canPassArgument = argumentIndex < _arguments.endIndex
+                && _arguments[argumentIndex].label == parameter._argumentLabel
+                && _canPass(argumentsFrom: argumentIndex + 1, forParametersFrom: parameterIndex + 1)
+            let canOmitArgument = parameter.defaultValue != nil
+                && _canPass(argumentsFrom: argumentIndex, forParametersFrom: parameterIndex + 1)
+            guard canPassArgument != canOmitArgument else {
+                return false
+            }
+            if canPassArgument {
+                argumentIndex += 1
+            }
+        }
+        return argumentIndex == _arguments.endIndex
+    }
+    
+    @inlinable
     internal var parameterValues: [SemanticExpression] {
         var parameterValues = [] as [SemanticExpression]
         var argumentIndex = _arguments.startIndex
@@ -60,25 +79,6 @@ internal final class _ArgumentMatcher {
             "The arguments cannot be passed unambiguously for the parameters"
         )
         return parameterValues
-    }
-    
-    @inlinable
-    internal var canPassUnambiguously: Bool {
-        var argumentIndex = _arguments.startIndex
-        for (parameterIndex, parameter) in _parameters.enumerated() {
-            let canPassArgument = argumentIndex < _arguments.endIndex
-                && _arguments[argumentIndex].label == parameter._argumentLabel
-                && _canPass(argumentsFrom: argumentIndex + 1, forParametersFrom: parameterIndex + 1)
-            let canOmitArgument = parameter.defaultValue != nil
-                && _canPass(argumentsFrom: argumentIndex, forParametersFrom: parameterIndex + 1)
-            guard canPassArgument != canOmitArgument else {
-                return false
-            }
-            if canPassArgument {
-                argumentIndex += 1
-            }
-        }
-        return argumentIndex == _arguments.endIndex
     }
     
     @inlinable
