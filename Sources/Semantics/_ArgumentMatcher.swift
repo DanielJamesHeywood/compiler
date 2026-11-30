@@ -51,11 +51,14 @@ internal final class _ArgumentMatcher {
             } else if !canPassArgument && canOmitArgument {
                 parameterValue = parameter.defaultValue.unsafelyUnwrapped
             } else {
-                preconditionFailure("The arguments cannot be passed for the parameters unambiguously")
+                preconditionFailure("The arguments cannot be passed unambiguously for the parameters")
             }
             parameterValues.append(parameterValue)
         }
-        precondition(argumentIndex == _arguments.endIndex, "Not every argument is passed for a parameter")
+        precondition(
+            argumentIndex == _arguments.endIndex,
+            "The arguments cannot be passed unambiguously for the parameters"
+        )
         return parameterValues
     }
     
