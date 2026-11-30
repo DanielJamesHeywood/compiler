@@ -109,7 +109,11 @@ internal final class _StructureAnalyzer {
     }
     
     @inlinable
-    internal func defineSemanticStructure() throws(SemanticAnalysisError) {}
+    internal func defineSemanticStructure() throws(SemanticAnalysisError) {
+        if _semanticStructure == nil {
+            try defineSemanticStructure()
+        }
+    }
     
     @inlinable
     internal var semanticStructure: SemanticStructure? { _semanticStructure }
