@@ -59,7 +59,7 @@ internal final class _ModuleAnalyzer {
                     guard !_analyzer._hasPublicDeclaration(named: name) else {
                         throw .invalidRedeclaration(of: name, at: declaration.location)
                     }
-                    _analyzer._privateTypeNames.insert(name)
+                    _analyzer._privateNonFunctionNames.insert(name)
                 }
                 try protocolAnalyzer.registerDeclarations()
             case let .structure(name, _, _, _):
@@ -77,7 +77,7 @@ internal final class _ModuleAnalyzer {
                     guard !_analyzer._hasPublicDeclaration(named: name) else {
                         throw .invalidRedeclaration(of: name, at: declaration.location)
                     }
-                    _analyzer._privateTypeNames.insert(name)
+                    _analyzer._privateNonFunctionNames.insert(name)
                 }
                 try structureAnalyzer.registerDeclarations()
             case let .constant(name, isExternal, _, _):
@@ -95,7 +95,7 @@ internal final class _ModuleAnalyzer {
                     guard !_analyzer._hasPublicDeclaration(named: name) else {
                         throw .invalidRedeclaration(of: name, at: declaration.location)
                     }
-                    _analyzer._privateConstantOrVariableNames.insert(name)
+                    _analyzer._privateNonFunctionNames.insert(name)
                 }
                 if isExternal {
                     try _analyzer._insertExternalName(name, at: declaration.location)
@@ -115,7 +115,7 @@ internal final class _ModuleAnalyzer {
                     guard !_analyzer._hasPublicDeclaration(named: name) else {
                         throw .invalidRedeclaration(of: name, at: declaration.location)
                     }
-                    _analyzer._privateConstantOrVariableNames.insert(name)
+                    _analyzer._privateNonFunctionNames.insert(name)
                 }
                 if isExternal {
                     try _analyzer._insertExternalName(name, at: declaration.location)
@@ -129,14 +129,12 @@ internal final class _ModuleAnalyzer {
                 _functionAnalyzers.append(try _FunctionAnalyzer(for: declaration, in: self))
                 _functionNames.insert(name)
                 if declaration.accessLevel == .public {
-                    guard !_analyzer._hasTypeDeclaration(named: name),
-                          !_analyzer._hasConstantOrVariable(named: name) else {
+                    guard !_analyzer._hasNonFunctionDeclaration(named: name) else {
                         throw .invalidRedeclaration(of: name, at: declaration.location)
                     }
                     _analyzer._publicFunctionNames.insert(name)
                 } else {
-                    guard !_analyzer._hasPublicTypeDeclaration(named: name),
-                          !_analyzer._hasPublicConstantOrVariable(named: name) else {
+                    guard !_analyzer._hasPublicNonFunctionDeclaration(named: name) else {
                         throw .invalidRedeclaration(of: name, at: declaration.location)
                     }
                     _analyzer._privateFunctionNames.insert(name)

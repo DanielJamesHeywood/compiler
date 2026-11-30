@@ -21,10 +21,7 @@ internal final class _Analyzer {
     internal var _publicVariableAnalyzersForNames = [:] as [Identifier: _VariableAnalyzer]
     
     @usableFromInline
-    internal var _privateTypeNames = [] as Set<Identifier>
-    
-    @usableFromInline
-    internal var _privateConstantOrVariableNames = [] as Set<Identifier>
+    internal var _privateNonFunctionNames = [] as Set<Identifier>
     
     @usableFromInline
     internal var _privateFunctionNames = [] as Set<Identifier>
@@ -90,44 +87,37 @@ internal final class _Analyzer {
     
     @inlinable
     internal func _hasDeclaration(named name: Identifier) -> Bool {
-        _hasTypeDeclaration(named: name)
-            || _hasConstantOrVariable(named: name)
+        _hasNonFunctionDeclaration(named: name)
             || _hasFunction(named: name)
     }
     
     @inlinable
     internal func _hasPublicDeclaration(named name: Identifier) -> Bool {
-        _hasPublicTypeDeclaration(named: name)
-            || _hasPublicConstantOrVariable(named: name)
+        _hasPublicNonFunctionDeclaration(named: name)
             || _hasPublicFunction(named: name)
     }
     
     @inlinable
-    internal func _hasTypeDeclaration(named name: Identifier) -> Bool {
-        _hasPrivateTypeDeclaration(named: name)
-            || _hasPublicTypeDeclaration(named: name)
+    internal func _hasNonFunctionDeclaration(named name: Identifier) -> Bool {
+        _hasPrivateNonFunctionDeclaration(named: name)
+            || _hasPublicNonFunctionDeclaration(named: name)
     }
     
     @inlinable
-    internal func _hasPrivateTypeDeclaration(named name: Identifier) -> Bool {
-        _privateTypeNames.contains(name)
+    internal func _hasPrivateNonFunctionDeclaration(named name: Identifier) -> Bool {
+        _privateNonFunctionNames.contains(name)
+    }
+    
+    @inlinable
+    internal func _hasPublicNonFunctionDeclaration(named name: Identifier) -> Bool {
+        _hasPublicTypeDeclaration(named: name)
+            || _hasPublicConstantOrVariable(named: name)
     }
     
     @inlinable
     internal func _hasPublicTypeDeclaration(named name: Identifier) -> Bool {
         _publicProtocolAnalyzersForNames.keys.contains(name)
             || _publicStructureAnalyzersForNames.keys.contains(name)
-    }
-    
-    @inlinable
-    internal func _hasConstantOrVariable(named name: Identifier) -> Bool {
-        _hasPrivateConstantOrVariable(named: name)
-            || _hasPublicConstantOrVariable(named: name)
-    }
-    
-    @inlinable
-    internal func _hasPrivateConstantOrVariable(named name: Identifier) -> Bool {
-        _privateConstantOrVariableNames.contains(name)
     }
     
     @inlinable
