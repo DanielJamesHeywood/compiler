@@ -95,7 +95,7 @@ internal final class _StructureAnalyzer {
     
     @inlinable
     internal func declareSemanticStructure() throws(SemanticAnalysisError) {
-        guard case let .structure(name, isExternal, _, _) = _syntacticStructure.kind else {
+        guard case let .structure(name, isExternal, conformances, _) = _syntacticStructure.kind else {
             preconditionFailure("The declaration is not a structure")
         }
         precondition(_semanticStructure == nil, "The structure \"\(name)\" is already declared")
