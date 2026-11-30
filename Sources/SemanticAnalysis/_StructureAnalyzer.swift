@@ -2,6 +2,7 @@ import OrderedCollections
 
 import Tokens
 import Syntax
+import Semantics
 
 @usableFromInline
 internal final class _StructureAnalyzer {
@@ -29,6 +30,9 @@ internal final class _StructureAnalyzer {
     
     @usableFromInline
     internal var _functionNames = [] as Set<Identifier>
+    
+    @usableFromInline
+    internal var _semanticStructure: SemanticStructure?
     
     @inlinable
     internal init(for declaration: SyntacticDeclaration, in moduleAnalyzer: _ModuleAnalyzer) {

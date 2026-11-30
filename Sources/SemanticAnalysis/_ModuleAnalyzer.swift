@@ -147,19 +147,29 @@ internal final class _ModuleAnalyzer {
     }
     
     @inlinable
-    internal var semanticProtocols: [SemanticProtocol] { [] }
+    internal var semanticProtocols: [SemanticProtocol] {
+        _protocolAnalyzersForNames.values.compactMap { protocolAnalyzer in protocolAnalyzer._semanticProtocol }
+    }
     
     @inlinable
-    internal var semanticStructures: [SemanticStructure] { [] }
+    internal var semanticStructures: [SemanticStructure] {
+        _structureAnalyzersForNames.values.compactMap { structureAnalyzer in structureAnalyzer._semanticStructure }
+    }
     
     @inlinable
-    internal var semanticConstants: [SemanticConstant] { [] }
+    internal var semanticConstants: [SemanticConstant] {
+        _constantAnalyzersForNames.values.compactMap { constantAnalyzer in constantAnalyzer._semanticConstant }
+    }
     
     @inlinable
-    internal var semanticVariables: [SemanticVariable] { [] }
+    internal var semanticVariables: [SemanticVariable] {
+        _variableAnalyzersForNames.values.compactMap { variableAnalyzer in variableAnalyzer._semanticVariable }
+    }
     
     @inlinable
-    internal var semanticFunctions: [SemanticFunction] { [] }
+    internal var semanticFunctions: [SemanticFunction] {
+        _functionAnalyzers.compactMap { functionAnalyzer in functionAnalyzer._semanticFunction }
+    }
     
     @inlinable
     internal func _hasDeclaration(named name: Identifier) -> Bool {
