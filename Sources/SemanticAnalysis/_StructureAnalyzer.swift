@@ -32,9 +32,6 @@ internal final class _StructureAnalyzer {
     internal var _functionNames = [] as Set<Identifier>
     
     @usableFromInline
-    internal var _unlabeledFunctionNames = [] as Set<Identifier>
-    
-    @usableFromInline
     internal var _semanticStructure: SemanticStructure?
     
     @inlinable
@@ -80,24 +77,18 @@ internal final class _StructureAnalyzer {
                 _structureAnalyzersForNames[name] = structureAnalyzer
                 try structureAnalyzer.registerDeclarations()
             case let .constant(name, _, _, _), let .variable(name, _, _, _):
-                guard !_hasUnlabeledDeclaration(named: name) else {
+                guard !_hasDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name, at: member.location)
                 }
                 _propertyAnalyzersForNames[name] = try _PropertyAnalyzer(for: member, in: self)
             case .initializer:
                 _initializerAnalyzers.append(try _InitializerAnalyzer(for: member, in: self))
-            case let .function(name, _, parameters, _, _):
-                guard !_hasTypeDeclaration(named: name) else {
+            case let .function(name, _, _, _, _):
+                guard !_hasTypeDeclaration(named: name), !_hasConstantOrVariable(named: name) else {
                     throw .invalidRedeclaration(of: name, at: member.location)
                 }
                 _functionAnalyzers.append(try _FunctionAnalyzer(for: member, in: self))
                 _functionNames.insert(name)
-                if parameters.isEmpty {
-                    guard !_hasConstantOrVariable(named: name) else {
-                        throw .invalidRedeclaration(of: name, at: member.location)
-                    }
-                    _unlabeledFunctionNames.insert(name)
-                }
             }
         }
     }
@@ -163,11 +154,6 @@ internal final class _StructureAnalyzer {
     }
     
     @inlinable
-    internal func _hasUnlabeledDeclaration(named name: Identifier) -> Bool {
-        _hasTypeDeclaration(named: name) || _hasConstantOrVariable(named: name) || _hasUnlabeledFunction(named: name)
-    }
-    
-    @inlinable
     internal func _hasTypeDeclaration(named name: Identifier) -> Bool {
         _hasProtocolDeclaration(named: name) || _hasStructureDeclaration(named: name)
     }
@@ -190,11 +176,6 @@ internal final class _StructureAnalyzer {
     @inlinable
     internal func _hasFunction(named name: Identifier) -> Bool {
         _functionNames.contains(name)
-    }
-    
-    @inlinable
-    internal func _hasUnlabeledFunction(named name: Identifier) -> Bool {
-        _unlabeledFunctionNames.contains(name)
     }
     
     @inlinable

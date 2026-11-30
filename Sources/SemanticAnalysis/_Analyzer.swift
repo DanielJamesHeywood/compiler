@@ -33,12 +33,6 @@ internal final class _Analyzer {
     internal var _publicFunctionNames = [] as Set<Identifier>
     
     @usableFromInline
-    internal var _privateUnlabeledFunctionNames = [] as Set<Identifier>
-    
-    @usableFromInline
-    internal var _publicUnlabeledFunctionNames = [] as Set<Identifier>
-    
-    @usableFromInline
     internal var _externalNames = [] as Set<Identifier>
     
     @inlinable
@@ -109,20 +103,6 @@ internal final class _Analyzer {
     }
     
     @inlinable
-    internal func _hasUnlabeledDeclaration(named name: Identifier) -> Bool {
-        _hasTypeDeclaration(named: name)
-            || _hasConstantOrVariable(named: name)
-            || _hasUnlabeledFunction(named: name)
-    }
-    
-    @inlinable
-    internal func _hasPublicUnlabeledDeclaration(named name: Identifier) -> Bool {
-        _hasPublicTypeDeclaration(named: name)
-            || _hasPublicConstantOrVariable(named: name)
-            || _hasPublicUnlabeledFunction(named: name)
-    }
-    
-    @inlinable
     internal func _hasTypeDeclaration(named name: Identifier) -> Bool {
         _hasPrivateTypeDeclaration(named: name)
             || _hasPublicTypeDeclaration(named: name)
@@ -170,21 +150,5 @@ internal final class _Analyzer {
     @inlinable
     internal func _hasPublicFunction(named name: Identifier) -> Bool {
         _publicFunctionNames.contains(name)
-    }
-    
-    @inlinable
-    internal func _hasUnlabeledFunction(named name: Identifier) -> Bool {
-        _hasPrivateUnlabeledFunction(named: name)
-            || _hasPublicUnlabeledFunction(named: name)
-    }
-    
-    @inlinable
-    internal func _hasPrivateUnlabeledFunction(named name: Identifier) -> Bool {
-        _privateUnlabeledFunctionNames.contains(name)
-    }
-    
-    @inlinable
-    internal func _hasPublicUnlabeledFunction(named name: Identifier) -> Bool {
-        _publicUnlabeledFunctionNames.contains(name)
     }
 }

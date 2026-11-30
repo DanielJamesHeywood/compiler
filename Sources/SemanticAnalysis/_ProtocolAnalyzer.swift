@@ -23,7 +23,7 @@ internal final class _ProtocolAnalyzer {
     internal var _functionAnalyzers = [] as [_FunctionAnalyzer]
     
     @usableFromInline
-    internal var _unlabeledFunctionNames = [] as Set<Identifier>
+    internal var _functionNames = [] as Set<Identifier>
     
     @usableFromInline
     internal var _semanticProtocol: SemanticProtocol?
@@ -50,20 +50,18 @@ internal final class _ProtocolAnalyzer {
             case .protocol, .structure:
                 throw .typeDeclaredInProtocol(at: member.location)
             case let .constant(name, _, _, _), let .variable(name, _, _, _):
-                guard !_hasUnlabeledDeclaration(named: name) else {
+                guard !_hasDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name, at: member.location)
                 }
                 _propertyAnalyzersForNames[name] = try _PropertyAnalyzer(for: member, in: self)
             case .initializer:
                 _initializerAnalyzers.append(try _InitializerAnalyzer(for: member, in: self))
-            case let .function(name, _, parameters, _, _):
-                _functionAnalyzers.append(try _FunctionAnalyzer(for: member, in: self))
-                if parameters.isEmpty {
-                    guard !_hasConstantOrVariable(named: name) else {
-                        throw .invalidRedeclaration(of: name, at: member.location)
-                    }
-                    _unlabeledFunctionNames.insert(name)
+            case let .function(name, _, _, _, _):
+                guard !_hasConstantOrVariable(named: name) else {
+                    throw .invalidRedeclaration(of: name, at: member.location)
                 }
+                _functionAnalyzers.append(try _FunctionAnalyzer(for: member, in: self))
+                _functionNames.insert(name)
             }
         }
     }
@@ -118,8 +116,8 @@ internal final class _ProtocolAnalyzer {
     }
     
     @inlinable
-    internal func _hasUnlabeledDeclaration(named name: Identifier) -> Bool {
-        _hasConstantOrVariable(named: name) || _hasUnlabeledFunction(named: name)
+    internal func _hasDeclaration(named name: Identifier) -> Bool {
+        _hasConstantOrVariable(named: name) || _hasFunction(named: name)
     }
     
     @inlinable
@@ -128,7 +126,7 @@ internal final class _ProtocolAnalyzer {
     }
     
     @inlinable
-    internal func _hasUnlabeledFunction(named name: Identifier) -> Bool {
-        _unlabeledFunctionNames.contains(name)
+    internal func _hasFunction(named name: Identifier) -> Bool {
+        _functionNames.contains(name)
     }
 }

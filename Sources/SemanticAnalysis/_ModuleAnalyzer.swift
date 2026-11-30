@@ -31,9 +31,6 @@ internal final class _ModuleAnalyzer {
     @usableFromInline
     internal var _functionNames = [] as Set<Identifier>
     
-    @usableFromInline
-    internal var _unlabeledFunctionNames = [] as Set<Identifier>
-    
     @inlinable
     internal init(for module: SyntacticModule, in analyzer: _Analyzer) {
         self._syntacticModule = module
@@ -84,18 +81,18 @@ internal final class _ModuleAnalyzer {
                 }
                 try structureAnalyzer.registerDeclarations()
             case let .constant(name, isExternal, _, _):
-                guard !_hasUnlabeledDeclaration(named: name) else {
+                guard !_hasDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name, at: declaration.location)
                 }
                 let constantAnalyzer = try _ConstantAnalyzer(for: declaration, in: self)
                 _constantAnalyzersForNames[name] = constantAnalyzer
                 if declaration.accessLevel == .public {
-                    guard !_analyzer._hasUnlabeledDeclaration(named: name) else {
+                    guard !_analyzer._hasDeclaration(named: name) else {
                         throw .invalidRedeclaration(of: name, at: declaration.location)
                     }
                     _analyzer._publicConstantAnalyzersForNames[name] = constantAnalyzer
                 } else {
-                    guard !_analyzer._hasPublicUnlabeledDeclaration(named: name) else {
+                    guard !_analyzer._hasPublicDeclaration(named: name) else {
                         throw .invalidRedeclaration(of: name, at: declaration.location)
                     }
                     _analyzer._privateConstantOrVariableNames.insert(name)
@@ -104,18 +101,18 @@ internal final class _ModuleAnalyzer {
                     try _analyzer._insertExternalName(name, at: declaration.location)
                 }
             case let .variable(name, isExternal, _, _):
-                guard !_hasUnlabeledDeclaration(named: name) else {
+                guard !_hasDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name, at: declaration.location)
                 }
                 let variableAnalyzer = try _VariableAnalyzer(for: declaration, in: self)
                 _variableAnalyzersForNames[name] = variableAnalyzer
                 if declaration.accessLevel == .public {
-                    guard !_analyzer._hasUnlabeledDeclaration(named: name) else {
+                    guard !_analyzer._hasDeclaration(named: name) else {
                         throw .invalidRedeclaration(of: name, at: declaration.location)
                     }
                     _analyzer._publicVariableAnalyzersForNames[name] = variableAnalyzer
                 } else {
-                    guard !_analyzer._hasPublicUnlabeledDeclaration(named: name) else {
+                    guard !_analyzer._hasPublicDeclaration(named: name) else {
                         throw .invalidRedeclaration(of: name, at: declaration.location)
                     }
                     _analyzer._privateConstantOrVariableNames.insert(name)
@@ -125,40 +122,24 @@ internal final class _ModuleAnalyzer {
                 }
             case .initializer:
                 throw .topLevelInitializer(at: declaration.location)
-            case let .function(name, isExternal, parameters, _, _):
-                guard !_hasTypeDeclaration(named: name) else {
+            case let .function(name, isExternal, _, _, _):
+                guard !_hasTypeDeclaration(named: name), !_hasConstantOrVariable(named: name) else {
                     throw .invalidRedeclaration(of: name, at: declaration.location)
                 }
                 _functionAnalyzers.append(try _FunctionAnalyzer(for: declaration, in: self))
                 _functionNames.insert(name)
-                if parameters.isEmpty {
-                    guard !_hasConstantOrVariable(named: name) else {
-                        throw .invalidRedeclaration(of: name, at: declaration.location)
-                    }
-                    _unlabeledFunctionNames.insert(name)
-                }
                 if declaration.accessLevel == .public {
-                    guard !_analyzer._hasTypeDeclaration(named: name) else {
+                    guard !_analyzer._hasTypeDeclaration(named: name),
+                          !_analyzer._hasConstantOrVariable(named: name) else {
                         throw .invalidRedeclaration(of: name, at: declaration.location)
                     }
                     _analyzer._publicFunctionNames.insert(name)
-                    if parameters.isEmpty {
-                        guard !_analyzer._hasConstantOrVariable(named: name) else {
-                            throw .invalidRedeclaration(of: name, at: declaration.location)
-                        }
-                        _analyzer._publicUnlabeledFunctionNames.insert(name)
-                    }
                 } else {
-                    guard !_analyzer._hasPublicTypeDeclaration(named: name) else {
+                    guard !_analyzer._hasPublicTypeDeclaration(named: name),
+                          !_analyzer._hasPublicConstantOrVariable(named: name) else {
                         throw .invalidRedeclaration(of: name, at: declaration.location)
                     }
                     _analyzer._privateFunctionNames.insert(name)
-                    if parameters.isEmpty {
-                        guard !_analyzer._hasPublicConstantOrVariable(named: name) else {
-                            throw .invalidRedeclaration(of: name, at: declaration.location)
-                        }
-                        _analyzer._privateUnlabeledFunctionNames.insert(name)
-                    }
                 }
                 if isExternal {
                     try _analyzer._insertExternalName(name, at: declaration.location)
@@ -302,11 +283,6 @@ internal final class _ModuleAnalyzer {
     }
     
     @inlinable
-    internal func _hasUnlabeledDeclaration(named name: Identifier) -> Bool {
-        _hasTypeDeclaration(named: name) || _hasConstantOrVariable(named: name) || _hasUnlabeledFunction(named: name)
-    }
-    
-    @inlinable
     internal func _hasTypeDeclaration(named name: Identifier) -> Bool {
         _protocolAnalyzersForNames.keys.contains(name) || _structureAnalyzersForNames.keys.contains(name)
     }
@@ -319,11 +295,6 @@ internal final class _ModuleAnalyzer {
     @inlinable
     internal func _hasFunction(named name: Identifier) -> Bool {
         _functionNames.contains(name)
-    }
-    
-    @inlinable
-    internal func _hasUnlabeledFunction(named name: Identifier) -> Bool {
-        _unlabeledFunctionNames.contains(name)
     }
     
     @inlinable
