@@ -49,4 +49,7 @@ internal final class _ConstantAnalyzer {
     ) throws(SemanticAnalysisError) {
         try self.init(for: declaration, in: _Container(moduleAnalyzer))
     }
+    
+    @inlinable
+    internal var semanticConstant: SemanticConstant? { _semanticConstant }
 }

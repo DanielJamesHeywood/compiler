@@ -148,27 +148,27 @@ internal final class _ModuleAnalyzer {
     
     @inlinable
     internal var semanticProtocols: [SemanticProtocol] {
-        _protocolAnalyzersForNames.values.compactMap { protocolAnalyzer in protocolAnalyzer._semanticProtocol }
+        _protocolAnalyzersForNames.values.compactMap(\.semanticProtocol)
     }
     
     @inlinable
     internal var semanticStructures: [SemanticStructure] {
-        _structureAnalyzersForNames.values.compactMap { structureAnalyzer in structureAnalyzer._semanticStructure }
+        _structureAnalyzersForNames.values.compactMap(\.semanticStructure)
     }
     
     @inlinable
     internal var semanticConstants: [SemanticConstant] {
-        _constantAnalyzersForNames.values.compactMap { constantAnalyzer in constantAnalyzer._semanticConstant }
+        _constantAnalyzersForNames.values.compactMap(\.semanticConstant)
     }
     
     @inlinable
     internal var semanticVariables: [SemanticVariable] {
-        _variableAnalyzersForNames.values.compactMap { variableAnalyzer in variableAnalyzer._semanticVariable }
+        _variableAnalyzersForNames.values.compactMap(\.semanticVariable)
     }
     
     @inlinable
     internal var semanticFunctions: [SemanticFunction] {
-        _functionAnalyzers.compactMap { functionAnalyzer in functionAnalyzer._semanticFunction }
+        _functionAnalyzers.compactMap(\.semanticFunction)
     }
     
     @inlinable

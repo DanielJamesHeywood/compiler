@@ -53,4 +53,7 @@ internal final class _InitializerAnalyzer {
     ) throws(SemanticAnalysisError) {
         try self.init(for: declaration, in: _Container(structureAnalyzer))
     }
+    
+    @inlinable
+    internal var semanticInitializer: SemanticInitializer? { _semanticInitializer }
 }

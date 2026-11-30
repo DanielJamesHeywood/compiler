@@ -94,6 +94,9 @@ internal final class _StructureAnalyzer {
     }
     
     @inlinable
+    internal var semanticStructure: SemanticStructure? { _semanticStructure }
+    
+    @inlinable
     internal func _hasDeclaration(named name: Identifier) -> Bool {
         _functionNames.contains(name)
             || _hasNonFunctionDeclaration(named: name)

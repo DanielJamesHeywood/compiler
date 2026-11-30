@@ -49,4 +49,7 @@ internal final class _VariableAnalyzer {
     ) throws(SemanticAnalysisError) {
         try self.init(for: declaration, in: _Container(moduleAnalyzer))
     }
+    
+    @inlinable
+    internal var semanticVariable: SemanticVariable? { _semanticVariable }
 }

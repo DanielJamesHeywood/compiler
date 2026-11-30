@@ -64,6 +64,9 @@ internal final class _ProtocolAnalyzer {
     }
     
     @inlinable
+    internal var semanticProtocol: SemanticProtocol? { _semanticProtocol }
+    
+    @inlinable
     internal func _hasDeclaration(named name: Identifier) -> Bool {
         _functionNames.contains(name) || _hasNonFunctionDeclaration(named: name)
     }

@@ -65,4 +65,7 @@ internal final class _FunctionAnalyzer {
     ) throws(SemanticAnalysisError) {
         try self.init(for: declaration, in: _Container(structureAnalyzer))
     }
+    
+    @inlinable
+    internal var semanticFunction: SemanticFunction? { _semanticFunction }
 }
