@@ -19,9 +19,7 @@ extension TokenizedSourceFile {
                 } else {
                     let token: Token
                     let location = SourceLocation(path: path, line: lineNumber, column: columnNumber)
-                    if let match = unlexedText.prefixMatch(
-                        of: /[a-zA-Z_][a-zA-Z_0-9]*/
-                    ) {
+                    if let match = unlexedText.prefixMatch(of: /[a-zA-Z_][a-zA-Z_0-9]*/) {
                         token = switch match.output {
                         case "constant":
                             .constantKeyword(isAtStartOfLine: isAtStartOfLine, at: location)
