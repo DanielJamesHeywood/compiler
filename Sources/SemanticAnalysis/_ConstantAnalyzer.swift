@@ -51,5 +51,8 @@ internal final class _ConstantAnalyzer {
     }
     
     @inlinable
+    internal func defineSemanticConstant() throws(SemanticAnalysisError) {}
+    
+    @inlinable
     internal var semanticConstant: SemanticConstant? { _semanticConstant }
 }

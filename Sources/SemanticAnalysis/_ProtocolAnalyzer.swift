@@ -64,6 +64,9 @@ internal final class _ProtocolAnalyzer {
     }
     
     @inlinable
+    internal func declareSemanticProtocol() throws(SemanticAnalysisError) {}
+    
+    @inlinable
     internal var semanticProtocol: SemanticProtocol? { _semanticProtocol }
     
     @inlinable

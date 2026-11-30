@@ -51,5 +51,8 @@ internal final class _VariableAnalyzer {
     }
     
     @inlinable
+    internal func defineSemanticVariable() throws(SemanticAnalysisError) {}
+    
+    @inlinable
     internal var semanticVariable: SemanticVariable? { _semanticVariable }
 }

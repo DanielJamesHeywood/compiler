@@ -67,5 +67,8 @@ internal final class _FunctionAnalyzer {
     }
     
     @inlinable
+    internal func declareSemanticFunction() throws(SemanticAnalysisError) {}
+    
+    @inlinable
     internal var semanticFunction: SemanticFunction? { _semanticFunction }
 }
