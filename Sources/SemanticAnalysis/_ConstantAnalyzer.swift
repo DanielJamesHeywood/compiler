@@ -1,3 +1,4 @@
+import Tokens
 import Syntax
 import Semantics
 
@@ -51,7 +52,20 @@ internal final class _ConstantAnalyzer {
     }
     
     @inlinable
-    internal func defineSemanticConstant() throws(SemanticAnalysisError) {}
+    internal func defineSemanticConstant() throws(SemanticAnalysisError) {
+        guard case let .constant(name, isExternal, _, _) = _syntacticConstant.kind else {
+            preconditionFailure("The declaration is not a constant")
+        }
+        precondition(_semanticConstant == nil, "The constant \"\(name)\" is already defined")
+        _semanticConstant = SemanticConstant(
+            name,
+            accessLevel: _syntacticConstant.accessLevel,
+            isExternal: isExternal,
+            type: <#T##SemanticType#>,
+            initialValue: <#T##SemanticExpression?#>,
+            at: _syntacticConstant.location
+        )
+    }
     
     @inlinable
     internal var semanticConstant: SemanticConstant? { _semanticConstant }

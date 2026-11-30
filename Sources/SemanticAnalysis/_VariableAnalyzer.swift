@@ -1,3 +1,4 @@
+import Tokens
 import Syntax
 import Semantics
 
@@ -51,7 +52,20 @@ internal final class _VariableAnalyzer {
     }
     
     @inlinable
-    internal func defineSemanticVariable() throws(SemanticAnalysisError) {}
+    internal func defineSemanticVariable() throws(SemanticAnalysisError) {
+        guard case let .variable(name, isExternal, _, _) = _syntacticVariable.kind else {
+            preconditionFailure("The declaration is not a variable")
+        }
+        precondition(_semanticVariable == nil, "The variable \"\(name)\" is already defined")
+        _semanticVariable = SemanticVariable(
+            name,
+            accessLevel: _syntacticVariable.accessLevel,
+            isExternal: isExternal,
+            type: <#T##SemanticType#>,
+            initialValue: <#T##SemanticExpression?#>,
+            at: _syntacticVariable.location
+        )
+    }
     
     @inlinable
     internal var semanticVariable: SemanticVariable? { _semanticVariable }
