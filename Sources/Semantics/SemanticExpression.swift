@@ -80,7 +80,7 @@ public struct SemanticExpression {
             set.allSatisfy { initializer in
                 _ArgumentMatcher(passing: arguments, for: initializer.parameters).canPassUnambiguously
             },
-            "The arguments cannot be passed unambiguously to every initializer"
+            "The arguments cannot be passed to every initializer unambiguously"
         )
         return SemanticExpression(
             _kind: .call(toInitializerFrom: set, passing: arguments),

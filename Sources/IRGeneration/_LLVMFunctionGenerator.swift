@@ -257,9 +257,9 @@ internal final class _LLVMFunctionGenerator {
             return llvmValue
         case let .call(toInitializerFrom: set, passing: arguments):
             precondition(set.count == 1, "Expected exactly 1 initializer, but got \(set.count)")
-            let argumentValues = set[0].parameterValues(passing: arguments)
+            let parameterValues = set[0].parameterValues(passing: arguments)
             precondition(
-                argumentValues.elementsEqual(
+                parameterValues.elementsEqual(
                     set[0].parameters,
                     by: { value, parameter in _type(of: value) == parameter.type }
                 ),
@@ -268,7 +268,7 @@ internal final class _LLVMFunctionGenerator {
             return _llvmBuilder.buildCall(
                 to: _moduleGenerator._llvmFunction(for: set[0]),
                 ofType: _moduleGenerator._llvmFunctionType(for: set[0]),
-                passing: argumentValues.map { value in _llvmValue(for: value) }
+                passing: parameterValues.map { value in _llvmValue(for: value) }
             )
         case let .property(property, of: base):
             guard let structure = property.containingStructure else {
