@@ -6,16 +6,16 @@ public struct SemanticAnalysisError: Hashable, Error {
     
     public enum Kind: Hashable, Sendable {
         case invalidRedeclaration(of: Identifier)
-        case topLevelInitializer
         case typeDeclaredInProtocol
         case externalMemberDeclaration
-        case initialValueDeclaredInProtocol
+        case topLevelInitializer
         case publicMemberDeclaredInPrivateProtocol
         case publicMemberDeclaredInPrivateStructure
+        case initialValueDeclaredInProtocol
         case nonExternalConstantWithNoInitialValue(named: Identifier)
         case nonExternalVariableWithNoInitialValue(named: Identifier)
-        case nonExternalFunctionWithNoBody(named: Identifier)
         case initializerWithNoBodyInStructure
+        case nonExternalFunctionWithNoBody(named: Identifier)
         case functionWithNoBodyInStructure(named: Identifier)
     }
     
@@ -38,13 +38,6 @@ public struct SemanticAnalysisError: Hashable, Error {
     }
     
     @inlinable
-    public static func topLevelInitializer(
-        at location: SourceLocation?
-    ) -> SemanticAnalysisError {
-        SemanticAnalysisError(_kind: .topLevelInitializer, at: location)
-    }
-    
-    @inlinable
     public static func typeDeclaredInProtocol(
         at location: SourceLocation?
     ) -> SemanticAnalysisError {
@@ -59,10 +52,10 @@ public struct SemanticAnalysisError: Hashable, Error {
     }
     
     @inlinable
-    public static func initialValueDeclaredInProtocol(
+    public static func topLevelInitializer(
         at location: SourceLocation?
     ) -> SemanticAnalysisError {
-        SemanticAnalysisError(_kind: .initialValueDeclaredInProtocol, at: location)
+        SemanticAnalysisError(_kind: .topLevelInitializer, at: location)
     }
     
     @inlinable
@@ -77,6 +70,13 @@ public struct SemanticAnalysisError: Hashable, Error {
         at location: SourceLocation?
     ) -> SemanticAnalysisError {
         SemanticAnalysisError(_kind: .publicMemberDeclaredInPrivateStructure, at: location)
+    }
+    
+    @inlinable
+    public static func initialValueDeclaredInProtocol(
+        at location: SourceLocation?
+    ) -> SemanticAnalysisError {
+        SemanticAnalysisError(_kind: .initialValueDeclaredInProtocol, at: location)
     }
     
     @inlinable
@@ -96,18 +96,18 @@ public struct SemanticAnalysisError: Hashable, Error {
     }
     
     @inlinable
+    public static func initializerWithNoBodyInStructure(
+        at location: SourceLocation?
+    ) -> SemanticAnalysisError {
+        SemanticAnalysisError(_kind: .initializerWithNoBodyInStructure, at: location)
+    }
+    
+    @inlinable
     public static func nonExternalFunctionWithNoBody(
         named name: Identifier,
         at location: SourceLocation?
     ) -> SemanticAnalysisError {
         SemanticAnalysisError(_kind: .nonExternalFunctionWithNoBody(named: name), at: location)
-    }
-    
-    @inlinable
-    public static func initializerWithNoBodyInStructure(
-        at location: SourceLocation?
-    ) -> SemanticAnalysisError {
-        SemanticAnalysisError(_kind: .initializerWithNoBodyInStructure, at: location)
     }
     
     @inlinable
@@ -126,26 +126,26 @@ extension SemanticAnalysisError: CustomStringConvertible {
         let kindDescription = switch kind {
         case let .invalidRedeclaration(of: name):
             "Invalid redeclaration of '\(name)'"
-        case .topLevelInitializer:
-            "Top-level initializer"
         case .typeDeclaredInProtocol:
             "Type declared in protocol"
         case .externalMemberDeclaration:
             "External member declaration"
-        case .initialValueDeclaredInProtocol:
-            "Initial value declared in protocol"
+        case .topLevelInitializer:
+            "Top-level initializer"
         case .publicMemberDeclaredInPrivateProtocol:
             "Public member declared in private protocol"
         case .publicMemberDeclaredInPrivateStructure:
             "Public member declared in private structure"
+        case .initialValueDeclaredInProtocol:
+            "Initial value declared in protocol"
         case let .nonExternalConstantWithNoInitialValue(named: name):
             "Non-external constant '\(name)' with no initial value"
         case let .nonExternalVariableWithNoInitialValue(named: name):
             "Non-external variable '\(name)' with no initial value"
-        case let .nonExternalFunctionWithNoBody(named: name):
-            "Non-external function '\(name)' with no body"
         case .initializerWithNoBodyInStructure:
             "Initializer with no body in structure"
+        case let .nonExternalFunctionWithNoBody(named: name):
+            "Non-external function '\(name)' with no body"
         case let .functionWithNoBodyInStructure(named: name):
             "Function '\(name)' with no body in structure"
         }
