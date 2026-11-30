@@ -28,11 +28,11 @@ extension LexingError: CustomStringConvertible {
     
     @inlinable
     public var description: String {
-        let message = switch kind {
+        let kindDescription = switch kind {
         case let .unexpectedCharacter(character):
             "Unexpected character '\(character.debugDescription.dropFirst().dropLast())'"
         }
-        return "\(message) at line \(location.line), column \(location.column) in \(location.path)"
+        return "\(kindDescription) at line \(location.line), column \(location.column) in \(location.path)"
     }
 }
 
