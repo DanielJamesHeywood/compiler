@@ -39,7 +39,7 @@ internal final class _Analyzer {
     }
     
     @inlinable
-    internal func registerDeclarations() throws(SemanticAnalysisError) {
+    internal func analyzeModules() throws(SemanticAnalysisError) {
         for moduleAnalyzer in _moduleAnalyzers {
             try moduleAnalyzer.registerDeclarations()
         }

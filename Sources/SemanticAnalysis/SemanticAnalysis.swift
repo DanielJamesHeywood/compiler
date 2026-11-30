@@ -6,7 +6,7 @@ extension SemanticModule {
     @inlinable
     public convenience init(analyzing modules: [SyntacticModule]) throws(SemanticAnalysisError) {
         let analyzer = _Analyzer(for: modules)
-        try analyzer.registerDeclarations()
+        try analyzer.analyzeModules()
         self.init()
         self.protocols = analyzer.semanticProtocols
         self.structures = analyzer.semanticStructures
