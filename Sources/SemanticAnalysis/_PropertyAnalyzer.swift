@@ -37,5 +37,5 @@ extension _PropertyAnalyzer {
     }
     
     @inlinable
-    internal func declareSemanticProperty() throws(SemanticAnalysisError) {}
+    internal func defineSemanticProperty() throws(SemanticAnalysisError) {}
 }
