@@ -38,7 +38,7 @@ internal final class _ModuleAnalyzer {
     }
     
     @inlinable
-    internal func registerDeclarations() throws(SemanticAnalysisError) {
+    internal func makeSubAnalyzers() throws(SemanticAnalysisError) {
         guard let _analyzer else {
             preconditionFailure("The analyzer has been deallocated")
         }
@@ -61,7 +61,7 @@ internal final class _ModuleAnalyzer {
                     }
                     _analyzer._privateNonFunctionNames.insert(name)
                 }
-                try protocolAnalyzer.registerDeclarations()
+                try protocolAnalyzer.makeSubAnalyzers()
             case let .structure(name, _, _, _):
                 guard !_hasDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name, at: declaration.location)
@@ -79,7 +79,7 @@ internal final class _ModuleAnalyzer {
                     }
                     _analyzer._privateNonFunctionNames.insert(name)
                 }
-                try structureAnalyzer.registerDeclarations()
+                try structureAnalyzer.makeSubAnalyzers()
             case let .constant(name, isExternal, _, _):
                 guard !_hasDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name, at: declaration.location)

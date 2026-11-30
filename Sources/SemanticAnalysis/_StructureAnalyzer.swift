@@ -44,7 +44,7 @@ internal final class _StructureAnalyzer {
     }
     
     @inlinable
-    internal func registerDeclarations() throws(SemanticAnalysisError) {
+    internal func makeSubAnalyzers() throws(SemanticAnalysisError) {
         guard case let .structure(_, _, _, members) = _syntacticStructure.kind else {
             preconditionFailure("The declaration is not a structure")
         }
@@ -62,7 +62,7 @@ internal final class _StructureAnalyzer {
                 }
                 let protocolAnalyzer = _ProtocolAnalyzer(for: member, in: _moduleAnalyzer)
                 _protocolAnalyzersForNames[name] = protocolAnalyzer
-                try protocolAnalyzer.registerDeclarations()
+                try protocolAnalyzer.makeSubAnalyzers()
             case let .structure(name, isExternal, _, _):
                 guard !_hasDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name, at: member.location)
@@ -75,7 +75,7 @@ internal final class _StructureAnalyzer {
                 }
                 let structureAnalyzer = _StructureAnalyzer(for: member, in: _moduleAnalyzer)
                 _structureAnalyzersForNames[name] = structureAnalyzer
-                try structureAnalyzer.registerDeclarations()
+                try structureAnalyzer.makeSubAnalyzers()
             case let .constant(name, _, _, _), let .variable(name, _, _, _):
                 guard !_hasDeclaration(named: name) else {
                     throw .invalidRedeclaration(of: name, at: member.location)

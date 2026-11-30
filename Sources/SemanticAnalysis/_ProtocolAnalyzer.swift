@@ -38,7 +38,7 @@ internal final class _ProtocolAnalyzer {
     }
     
     @inlinable
-    internal func registerDeclarations() throws(SemanticAnalysisError) {
+    internal func makeSubAnalyzers() throws(SemanticAnalysisError) {
         guard case let .protocol(_, _, members) = _syntacticProtocol.kind else {
             preconditionFailure("The declaration is not a protocol")
         }
