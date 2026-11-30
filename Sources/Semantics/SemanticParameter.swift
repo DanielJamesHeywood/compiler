@@ -29,6 +29,9 @@ public final class SemanticParameter {
         self.defaultValue = defaultValue
         self.location = location
     }
+    
+    @inlinable
+    internal var _argumentLabel: Identifier? { label == "_" ? nil : label ?? name }
 }
 
 extension SemanticParameter: Equatable {

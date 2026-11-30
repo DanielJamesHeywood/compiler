@@ -257,10 +257,18 @@ internal final class _LLVMFunctionGenerator {
             return llvmValue
         case let .call(toInitializerFrom: set, passing: arguments):
             precondition(set.count == 1, "Expected exactly 1 initializer, but got \(set.count)")
+            let argumentValues = set[0].parameterValues(passing: arguments)
+            precondition(
+                argumentValues.elementsEqual(
+                    set[0].parameters,
+                    by: { value, parameter in _type(of: value) == parameter.type }
+                ),
+                "The types of the arguments and parameters do not match"
+            )
             return _llvmBuilder.buildCall(
                 to: _moduleGenerator._llvmFunction(for: set[0]),
                 ofType: _moduleGenerator._llvmFunctionType(for: set[0]),
-                passing: _llvmValues(passing: arguments, for: set[0].parameters)
+                passing: argumentValues.map { value in _llvmValue(for: value) }
             )
         case let .property(property, of: base):
             guard let structure = property.containingStructure else {
@@ -307,11 +315,6 @@ internal final class _LLVMFunctionGenerator {
             )
             return _llvmBuilder.buildBitCast(of: _llvmValue(for: value), to: _moduleGenerator._llvmType(for: type))
         }
-    }
-    
-    @inlinable
-    internal func _llvmValues(passing arguments: [SemanticArgument], for parameters: [SemanticParameter]) -> [LLVMValue] {
-        
     }
     
     @inlinable

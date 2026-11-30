@@ -26,6 +26,11 @@ public final class SemanticInitializer {
     }
     
     @inlinable
+    public func parameterValues(passing arguments: [SemanticArgument]) -> [SemanticExpression] {
+        _ArgumentMatcher(passing: arguments, for: parameters).parameterValues
+    }
+    
+    @inlinable
     public var containingStructure: SemanticStructure? {
         guard case let .structure(weakStructure) = _container else {
             return nil

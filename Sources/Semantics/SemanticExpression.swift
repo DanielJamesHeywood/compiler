@@ -76,7 +76,13 @@ public struct SemanticExpression {
         passing arguments: [SemanticArgument],
         at location: SourceLocation?
     ) -> SemanticExpression {
-        SemanticExpression(
+        precondition(
+            set.allSatisfy { initializer in
+                _ArgumentMatcher(passing: arguments, for: initializer.parameters).canPassUnambiguously
+            },
+            "The arguments cannot be passed unambiguously to every initializer"
+        )
+        return SemanticExpression(
             _kind: .call(toInitializerFrom: set, passing: arguments),
             at: location
         )
