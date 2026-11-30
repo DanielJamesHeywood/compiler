@@ -55,7 +55,14 @@ internal final class _InitializerAnalyzer {
     }
     
     @inlinable
-    internal func declareSemanticInitializer() throws(SemanticAnalysisError) {}
+    internal func declareSemanticInitializer() throws(SemanticAnalysisError) {
+        precondition(_semanticInitializer == nil, "The initializer is already declared")
+        _semanticInitializer = SemanticInitializer(
+            accessLevel: _syntacticInitializer.accessLevel,
+            parameters: <#T##[SemanticParameter]#>,
+            at: _syntacticInitializer.location
+        )
+    }
     
     @inlinable
     internal func defineSemanticInitializer() throws(SemanticAnalysisError) {}

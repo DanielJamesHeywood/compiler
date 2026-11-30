@@ -98,7 +98,7 @@ internal final class _StructureAnalyzer {
         guard case let .structure(name, isExternal, _, _) = _syntacticStructure.kind else {
             preconditionFailure("The declaration is not a structure")
         }
-        precondition(_semanticStructure == nil, "The structure \"\(name)\" is already defined")
+        precondition(_semanticStructure == nil, "The structure \"\(name)\" is already declared")
         _semanticStructure = SemanticStructure(
             name,
             accessLevel: _syntacticStructure.accessLevel,
