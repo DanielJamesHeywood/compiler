@@ -113,6 +113,36 @@ internal final class _StructureAnalyzer {
         if _semanticStructure == nil {
             try declareSemanticStructure()
         }
+        for protocolAnalyzer in _protocolAnalyzersForNames.values {
+            try protocolAnalyzer.defineSemanticProtocol()
+        }
+        for structureAnalyzer in _structureAnalyzersForNames.values {
+            try structureAnalyzer.defineSemanticStructure()
+        }
+        for propertyAnalyzer in _propertyAnalyzersForNames.values where propertyAnalyzer.semanticProperty == nil {
+            try propertyAnalyzer.defineSemanticProperty()
+        }
+        for initializerAnalyzer in _initializerAnalyzers {
+            try initializerAnalyzer.declareSemanticInitializer()
+        }
+        for functionAnalyzer in _functionAnalyzers {
+            try functionAnalyzer.declareSemanticFunction()
+        }
+        _semanticStructure.unsafelyUnwrapped.protocols = _protocolAnalyzersForNames.values.map { protocolAnalyzer in
+            protocolAnalyzer.semanticProtocol.unsafelyUnwrapped
+        }
+        _semanticStructure.unsafelyUnwrapped.structures = _structureAnalyzersForNames.values.map { structureAnalyzer in
+            structureAnalyzer.semanticStructure.unsafelyUnwrapped
+        }
+        _semanticStructure.unsafelyUnwrapped.properties = _propertyAnalyzersForNames.values.map { propertyAnalyzer in
+            propertyAnalyzer.semanticProperty.unsafelyUnwrapped
+        }
+        _semanticStructure.unsafelyUnwrapped.initializers = _initializerAnalyzers.map { initializerAnalyzer in
+            initializerAnalyzer.semanticInitializer.unsafelyUnwrapped
+        }
+        _semanticStructure.unsafelyUnwrapped.functions = _functionAnalyzers.map { functionAnalyzer in
+            functionAnalyzer.semanticFunction.unsafelyUnwrapped
+        }
     }
     
     @inlinable
