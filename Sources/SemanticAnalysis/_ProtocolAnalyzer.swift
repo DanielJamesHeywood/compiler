@@ -82,6 +82,24 @@ internal final class _ProtocolAnalyzer {
         if _semanticProtocol == nil {
             try declareSemanticProtocol()
         }
+        for propertyAnalyzer in _propertyAnalyzersForNames.values where propertyAnalyzer.semanticProperty == nil {
+            try propertyAnalyzer.defineSemanticProperty()
+        }
+        for initializerAnalyzer in _initializerAnalyzers {
+            try initializerAnalyzer.declareSemanticInitializer()
+        }
+        for functionAnalyzer in _functionAnalyzers {
+            try functionAnalyzer.declareSemanticFunction()
+        }
+        _semanticProtocol.unsafelyUnwrapped.properties = _propertyAnalyzersForNames.values.map { propertyAnalyzer in
+            propertyAnalyzer.semanticProperty.unsafelyUnwrapped
+        }
+        _semanticProtocol.unsafelyUnwrapped.initializers = _initializerAnalyzers.map { initializerAnalyzer in
+            initializerAnalyzer.semanticInitializer.unsafelyUnwrapped
+        }
+        _semanticProtocol.unsafelyUnwrapped.functions = _functionAnalyzers.map { functionAnalyzer in
+            functionAnalyzer.semanticFunction.unsafelyUnwrapped
+        }
     }
     
     @inlinable
