@@ -73,4 +73,7 @@ internal final class _InitializerAnalyzer {
             try declareSemanticInitializer()
         }
     }
+    
+    @inlinable
+    internal var semanticInitializer: SemanticInitializer? { _semanticInitializer }
 }
