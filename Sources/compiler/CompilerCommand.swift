@@ -14,7 +14,7 @@ import Semantics
 struct CompilerCommand: ParsableCommand {
     
     @Argument(
-        help: "The paths to the source files.",
+        help: ArgumentHelp("The paths to the source files.", valueName: "source-path"),
         completion: .file(extensions: ["source"]),
         transform: FilePath.init(_:)
     )
@@ -22,21 +22,39 @@ struct CompilerCommand: ParsableCommand {
     
     @Option(
         name: [.short, .customLong("output")],
-        help: ArgumentHelp("The path where the LLVM IR is written.", valueName: "path"),
-        completion: .file(extensions: ["ll"]),
+        help: ArgumentHelp(
+            "The paths where the output files are written, as LLVM IR ('ll'), assembly ('s') or an object file ('o').",
+            valueName: "path"
+        ),
+        completion: .file(extensions: ["ll", "s", "o"]),
         transform: FilePath.init(_:)
     )
-    var outputPath: FilePath
+    var outputPaths: [FilePath]
+    
+    @Option(help: "The target triple.")
+    var triple = llvmDefaultTargetTriple
     
     func run() throws {
         precondition(
             sourcePaths.allSatisfy { path in path.extension == "source" },
             "The validated source paths do not all have extension \"source\""
         )
-        precondition(
-            outputPath.extension == "ll",
-            "The validated output path does not have extension \"ll\""
-        )
+        llvmInitializeTargetInfos()
+        llvmInitializeTargets()
+        llvmInitializeTargetMachineCodes()
+        llvmInitializeAssemblyPrinters()
+        let target: LLVMTarget
+        do {
+            target = try LLVMTarget(from: triple)
+        } catch {
+            throw StringError("Failed to find a target for '\(triple)': \(error)")
+        }
+        let targetMachine = LLVMTargetMachine(target: target, triple: triple)
+        let dataLayout = targetMachine.makeDataLayout()
+        let pointerSize = dataLayout.pointerSize()
+        guard pointerSize == 8 else {
+            throw StringError("Expected '\(triple)' to have 64-bit pointers, but it has \(pointerSize * 8)-bit pointers")
+        }
         let contentsOfSourceFiles = try sourcePaths.map { path in
             do {
                 let descriptor = try FileDescriptor.open(path, .readOnly)
@@ -98,11 +116,24 @@ struct CompilerCommand: ParsableCommand {
             try SyntacticModule(parsing: tokenizedSourceFile)
         }
         let semanticModule = try SemanticModule(analyzing: syntacticModules)
-        let llvmModule = semanticModule.makeLLVMModule(in: LLVMContext())
-        do {
-            try llvmModule.writeIR(to: outputPath)
-        } catch {
-            throw StringError("Failed to write '\(outputPath)': \(error)")
+        let llvmModule = semanticModule.makeLLVMModule(triple: triple, dataLayout: dataLayout, in: LLVMContext())
+        for path in outputPaths {
+            do {
+                switch path.extension {
+                case "ll":
+                    try llvmModule.writeIR(to: path)
+                case "s":
+                    try targetMachine.write(llvmModule, to: path, as: .assembly)
+                case "o":
+                    try targetMachine.write(llvmModule, to: path, as: .object)
+                default:
+                    preconditionFailure(
+                        "The validated output path '\(path)' does not have extension \"ll\", \"s\" or \"o\""
+                    )
+                }
+            } catch {
+                throw StringError("Failed to write '\(path)': \(error)")
+            }
         }
     }
     
@@ -119,15 +150,20 @@ struct CompilerCommand: ParsableCommand {
                 )
             }
         }
-        guard let `extension` = outputPath.extension else {
-            throw ValidationError(
-                "Expected '\(outputPath)' to have extension 'll', but it has no extension"
-            )
+        guard !outputPaths.isEmpty else {
+            throw ValidationError("Expected at least one output path")
         }
-        guard `extension` == "ll" else {
-            throw ValidationError(
-                "Expected '\(outputPath)' to have extension 'll', but it has extension '\(`extension`)'"
-            )
+        for path in outputPaths {
+            guard let `extension` = path.extension else {
+                throw ValidationError(
+                    "Expected '\(path)' to have extension 'll', 's' or 'o', but it has no extension"
+                )
+            }
+            guard ["ll", "s", "o"].contains(`extension`) else {
+                throw ValidationError(
+                    "Expected '\(path)' to have extension 'll', 's' or 'o', but it has extension '\(`extension`)'"
+                )
+            }
         }
     }
     

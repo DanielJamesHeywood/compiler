@@ -32,8 +32,8 @@ internal final class _LLVMModuleGenerator {
     internal var _externalNames = [] as Set<Identifier>
     
     @inlinable
-    internal init(in llvmContext: LLVMContext) {
-        self._llvmModule = LLVMModule(in: llvmContext)
+    internal init(triple: String, dataLayout: LLVMDataLayout, in llvmContext: LLVMContext) {
+        self._llvmModule = LLVMModule(triple: triple, dataLayout: dataLayout, in: llvmContext)
     }
     
     @inlinable

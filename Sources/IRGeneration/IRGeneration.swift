@@ -6,8 +6,8 @@ import Semantics
 extension SemanticModule {
     
     @inlinable
-    public func makeLLVMModule(in llvmContext: LLVMContext) -> LLVMModule {
-        let generator = _LLVMModuleGenerator(in: llvmContext)
+    public func makeLLVMModule(triple: String, dataLayout: LLVMDataLayout, in llvmContext: LLVMContext) -> LLVMModule {
+        let generator = _LLVMModuleGenerator(triple: triple, dataLayout: dataLayout, in: llvmContext)
         for constant in constants where constant.accessLevel == .public && constant.isExternal {
             generator.defineLLVMGlobalVariable(for: constant)
         }

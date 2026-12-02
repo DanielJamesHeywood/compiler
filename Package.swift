@@ -10,7 +10,7 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.0.0"),
         .package(url: "https://github.com/apple/swift-collections", from: "1.0.0"),
         .package(url: "https://github.com/apple/swift-system", from: "1.7.0"),
-        .package(url: "https://github.com/DanielJamesHeywood/llvm-swift", from: "1.1.0")
+        .package(url: "https://github.com/DanielJamesHeywood/llvm-swift", from: "1.2.0")
     ],
     targets: [
         .executableTarget(
