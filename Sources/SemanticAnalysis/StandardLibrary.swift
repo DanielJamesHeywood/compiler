@@ -27,7 +27,7 @@ internal var _syntacticStandardLibrary: SyntacticModule {
                         ),
                         to: .integerPrimitive(bitWidth: 32)
                     ),
-                    to: .member("value", of: .self())
+                    to: .member("value", of: .self)
                 )
             }
         }

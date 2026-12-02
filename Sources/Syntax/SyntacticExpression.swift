@@ -29,8 +29,11 @@ public struct SyntacticExpression: Sendable {
     
     @inlinable
     public static func `self`(
-        at location: SourceLocation? = nil
+        at location: SourceLocation
     ) -> SyntacticExpression { SyntacticExpression(_kind: .self, at: location) }
+    
+    @inlinable
+    public static var `self`: SyntacticExpression { SyntacticExpression(_kind: .self) }
     
     @inlinable
     public static func integerLiteral(
