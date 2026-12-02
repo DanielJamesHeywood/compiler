@@ -35,10 +35,6 @@ struct CompilerCommand: ParsableCommand {
     var triple = llvmDefaultTargetTriple
     
     func run() throws {
-        precondition(
-            sourcePaths.allSatisfy { path in path.extension == "source" },
-            "The validated source paths do not all have extension \"source\""
-        )
         llvmInitializeTargetInfos()
         llvmInitializeTargets()
         llvmInitializeTargetMachineCodes()
@@ -56,6 +52,10 @@ struct CompilerCommand: ParsableCommand {
             throw StringError("Expected '\(triple)' to have 64-bit pointers, but it has \(pointerSize * 8)-bit pointers")
         }
         let contentsOfSourceFiles = try sourcePaths.map { path in
+            precondition(
+                path.extension == "source",
+                "The validated source path '\(path)' does not have extension \"source\""
+            )
             do {
                 let descriptor = try FileDescriptor.open(path, .readOnly)
                 return try descriptor.closeAfter {
