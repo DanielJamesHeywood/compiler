@@ -28,6 +28,9 @@ internal final class _ProtocolAnalyzer {
     @usableFromInline
     internal var _semanticProtocol: SemanticProtocol?
     
+    @usableFromInline
+    internal var _isDeclaringProtocol = false
+    
     @inlinable
     internal init(for declaration: SyntacticDeclaration, in moduleAnalyzer: _ModuleAnalyzer) {
         guard case .protocol = declaration.kind else {
