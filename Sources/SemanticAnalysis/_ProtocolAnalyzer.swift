@@ -71,6 +71,9 @@ internal final class _ProtocolAnalyzer {
         guard case let .protocol(name, conformances, _) = _syntacticProtocol.kind else {
             preconditionFailure("The declaration is not a protocol")
         }
+        guard let _moduleAnalyzer else {
+            preconditionFailure("The module analyzer has been deallocated")
+        }
         precondition(_semanticProtocol == nil, "The protocol \"\(name)\" is already declared")
         _isDeclaringProtocol = true
         defer {

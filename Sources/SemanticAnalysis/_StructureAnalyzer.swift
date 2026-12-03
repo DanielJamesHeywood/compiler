@@ -98,6 +98,9 @@ internal final class _StructureAnalyzer {
         guard case let .structure(name, isExternal, conformances, _) = _syntacticStructure.kind else {
             preconditionFailure("The declaration is not a structure")
         }
+        guard let _moduleAnalyzer else {
+            preconditionFailure("The module analyzer has been deallocated")
+        }
         precondition(_semanticStructure == nil, "The structure \"\(name)\" is already declared")
         _semanticStructure = SemanticStructure(
             name,
