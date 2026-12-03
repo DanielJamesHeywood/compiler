@@ -106,7 +106,7 @@ internal final class _StructureAnalyzer {
             name,
             accessLevel: _syntacticStructure.accessLevel,
             isExternal: isExternal,
-            conformances: <#T##[SemanticType]#>,
+            conformances: try conformances.map { conformance throws(SemanticAnalysisError) in <#T##SemanticType#> },
             at: _syntacticStructure.location
         )
     }
