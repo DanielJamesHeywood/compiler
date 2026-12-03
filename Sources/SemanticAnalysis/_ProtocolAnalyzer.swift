@@ -72,6 +72,10 @@ internal final class _ProtocolAnalyzer {
             preconditionFailure("The declaration is not a protocol")
         }
         precondition(_semanticProtocol == nil, "The protocol \"\(name)\" is already declared")
+        _isDeclaringProtocol = true
+        defer {
+            _isDeclaringProtocol = false
+        }
         _semanticProtocol = SemanticProtocol(
             name,
             accessLevel: _syntacticProtocol.accessLevel,
