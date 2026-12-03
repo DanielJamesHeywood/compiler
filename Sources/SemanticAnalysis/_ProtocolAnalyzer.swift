@@ -82,7 +82,7 @@ internal final class _ProtocolAnalyzer {
         _semanticProtocol = SemanticProtocol(
             name,
             accessLevel: _syntacticProtocol.accessLevel,
-            conformances: try conformances.map { conformance throws(SemanticAnalysisError) in <#T##SemanticType#> },
+            conformances: <#T##[SemanticType]#>,
             at: _syntacticProtocol.location
         )
     }
