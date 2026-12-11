@@ -14,6 +14,9 @@ internal final class _ConstantAnalyzer {
     @usableFromInline
     internal var _semanticConstant: SemanticConstant?
     
+    @usableFromInline
+    internal var _isDefiningConstant = false
+    
     @inlinable
     internal init(for declaration: SyntacticDeclaration, in container: _Container) throws(SemanticAnalysisError) {
         guard case let .constant(name, isExternal, _, initialValue) = declaration.kind else {

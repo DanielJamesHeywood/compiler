@@ -14,6 +14,9 @@ internal final class _VariableAnalyzer {
     @usableFromInline
     internal var _semanticVariable: SemanticVariable?
     
+    @usableFromInline
+    internal var _isDefiningVariable = false
+    
     @inlinable
     internal init(for declaration: SyntacticDeclaration, in container: _Container) throws(SemanticAnalysisError) {
         guard case let .variable(name, isExternal, _, initialValue) = declaration.kind else {
