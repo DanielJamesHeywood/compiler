@@ -60,6 +60,10 @@ internal final class _VariableAnalyzer {
             preconditionFailure("The declaration is not a variable")
         }
         precondition(_semanticVariable == nil, "The variable \"\(name)\" is already defined")
+        _isDefiningVariable = true
+        defer {
+            _isDefiningVariable = false
+        }
         _semanticVariable = SemanticVariable(
             name,
             accessLevel: _syntacticVariable.accessLevel,

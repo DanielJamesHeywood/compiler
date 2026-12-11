@@ -60,6 +60,10 @@ internal final class _ConstantAnalyzer {
             preconditionFailure("The declaration is not a constant")
         }
         precondition(_semanticConstant == nil, "The constant \"\(name)\" is already defined")
+        _isDefiningConstant = true
+        defer {
+            _isDefiningConstant = false
+        }
         _semanticConstant = SemanticConstant(
             name,
             accessLevel: _syntacticConstant.accessLevel,
