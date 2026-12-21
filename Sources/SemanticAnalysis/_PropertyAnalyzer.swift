@@ -48,6 +48,16 @@ extension _PropertyAnalyzer {
     }
     
     @inlinable
+    internal var accessLevel: AccessLevel {
+        switch self {
+        case let .constantAnalyzer(constantAnalyzer):
+            constantAnalyzer._syntacticConstant.accessLevel
+        case let .variableAnalyzer(variableAnalyzer):
+            variableAnalyzer._syntacticVariable.accessLevel
+        }
+    }
+    
+    @inlinable
     internal var moduleAnalyzer: _ModuleAnalyzer {
         switch self {
         case let .constantAnalyzer(constantAnalyzer):
