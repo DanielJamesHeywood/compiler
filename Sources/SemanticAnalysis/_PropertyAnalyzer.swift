@@ -48,6 +48,16 @@ extension _PropertyAnalyzer {
     }
     
     @inlinable
+    internal var moduleAnalyzer: _ModuleAnalyzer {
+        switch self {
+        case let .constantAnalyzer(constantAnalyzer):
+            constantAnalyzer._container.moduleAnalyzer
+        case let .variableAnalyzer(variableAnalyzer):
+            variableAnalyzer._container.moduleAnalyzer
+        }
+    }
+    
+    @inlinable
     internal var semanticProperty: SemanticProperty? {
         switch self {
         case let .constantAnalyzer(constantAnalyzer):
