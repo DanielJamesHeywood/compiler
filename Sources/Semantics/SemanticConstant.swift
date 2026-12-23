@@ -11,7 +11,7 @@ public final class SemanticConstant {
     
     public let type: SemanticType
     
-    public let initialValue: SemanticExpression?
+    public var initialValue: SemanticExpression?
     
     public let location: SourceLocation?
     

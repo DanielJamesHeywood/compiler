@@ -8,7 +8,7 @@ public final class SemanticParameter {
     
     public let type: SemanticType
     
-    public let defaultValue: SemanticExpression?
+    public var defaultValue: SemanticExpression?
     
     public let location: SourceLocation?
     
