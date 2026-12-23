@@ -94,19 +94,15 @@ internal final class _StructureAnalyzer {
     }
     
     @inlinable
-    internal func declareSemanticStructure() throws(SemanticAnalysisError) {
-        guard case let .structure(name, isExternal, conformances, _) = _syntacticStructure.kind else {
+    internal func declareSemanticStructure() {
+        guard case let .structure(name, isExternal, _, _) = _syntacticStructure.kind else {
             preconditionFailure("The declaration is not a structure")
-        }
-        guard let _moduleAnalyzer else {
-            preconditionFailure("The module analyzer has been deallocated")
         }
         precondition(_semanticStructure == nil, "The structure \"\(name)\" is already declared")
         _semanticStructure = SemanticStructure(
             name,
             accessLevel: _syntacticStructure.accessLevel,
             isExternal: isExternal,
-            conformances: <#T##[SemanticType]#>,
             at: _syntacticStructure.location
         )
     }
@@ -114,7 +110,7 @@ internal final class _StructureAnalyzer {
     @inlinable
     internal func defineSemanticStructure() throws(SemanticAnalysisError) {
         if _semanticStructure == nil {
-            try declareSemanticStructure()
+            declareSemanticStructure()
         }
         for protocolAnalyzer in _protocolAnalyzersForNames.values {
             try protocolAnalyzer.defineSemanticProtocol()
@@ -122,8 +118,8 @@ internal final class _StructureAnalyzer {
         for structureAnalyzer in _structureAnalyzersForNames.values {
             try structureAnalyzer.defineSemanticStructure()
         }
-        for propertyAnalyzer in _propertyAnalyzersForNames.values where propertyAnalyzer.semanticProperty == nil {
-            try propertyAnalyzer.defineSemanticProperty()
+        for propertyAnalyzer in _propertyAnalyzersForNames.values {
+            try propertyAnalyzer.declareSemanticProperty()
         }
         for initializerAnalyzer in _initializerAnalyzers {
             try initializerAnalyzer.declareSemanticInitializer()

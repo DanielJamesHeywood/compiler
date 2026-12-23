@@ -38,6 +38,16 @@ extension _PropertyAnalyzer {
     }
     
     @inlinable
+    internal func declareSemanticProperty() throws(SemanticAnalysisError) {
+        switch self {
+        case let .constantAnalyzer(constantAnalyzer):
+            try constantAnalyzer.declareSemanticConstant()
+        case let .variableAnalyzer(variableAnalyzer):
+            try variableAnalyzer.declareSemanticVariable()
+        }
+    }
+    
+    @inlinable
     internal func defineSemanticProperty() throws(SemanticAnalysisError) {
         switch self {
         case let .constantAnalyzer(constantAnalyzer):

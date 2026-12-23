@@ -28,9 +28,6 @@ internal final class _ProtocolAnalyzer {
     @usableFromInline
     internal var _semanticProtocol: SemanticProtocol?
     
-    @usableFromInline
-    internal var _isDeclaringProtocol = false
-    
     @inlinable
     internal init(for declaration: SyntacticDeclaration, in moduleAnalyzer: _ModuleAnalyzer) {
         guard case .protocol = declaration.kind else {
@@ -67,22 +64,14 @@ internal final class _ProtocolAnalyzer {
     }
     
     @inlinable
-    internal func declareSemanticProtocol() throws(SemanticAnalysisError) {
-        guard case let .protocol(name, conformances, _) = _syntacticProtocol.kind else {
+    internal func declareSemanticProtocol() {
+        guard case let .protocol(name, _, _) = _syntacticProtocol.kind else {
             preconditionFailure("The declaration is not a protocol")
         }
-        guard let _moduleAnalyzer else {
-            preconditionFailure("The module analyzer has been deallocated")
-        }
         precondition(_semanticProtocol == nil, "The protocol \"\(name)\" is already declared")
-        _isDeclaringProtocol = true
-        defer {
-            _isDeclaringProtocol = false
-        }
         _semanticProtocol = SemanticProtocol(
             name,
             accessLevel: _syntacticProtocol.accessLevel,
-            conformances: <#T##[SemanticType]#>,
             at: _syntacticProtocol.location
         )
     }
@@ -90,10 +79,10 @@ internal final class _ProtocolAnalyzer {
     @inlinable
     internal func defineSemanticProtocol() throws(SemanticAnalysisError) {
         if _semanticProtocol == nil {
-            try declareSemanticProtocol()
+            declareSemanticProtocol()
         }
-        for propertyAnalyzer in _propertyAnalyzersForNames.values where propertyAnalyzer.semanticProperty == nil {
-            try propertyAnalyzer.defineSemanticProperty()
+        for propertyAnalyzer in _propertyAnalyzersForNames.values {
+            try propertyAnalyzer.declareSemanticProperty()
         }
         for initializerAnalyzer in _initializerAnalyzers {
             try initializerAnalyzer.declareSemanticInitializer()
