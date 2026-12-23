@@ -20,13 +20,11 @@ public final class SemanticParameter {
         _ name: Identifier,
         label: Identifier?,
         type: SemanticType,
-        defaultValue: SemanticExpression?,
         at location: SourceLocation?
     ) {
         self.name = name
         self.label = label
         self.type = type
-        self.defaultValue = defaultValue
         self.location = location
     }
     

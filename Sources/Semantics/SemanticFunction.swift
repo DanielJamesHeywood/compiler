@@ -13,9 +13,9 @@ public final class SemanticFunction {
     
     public let returnType: SemanticType
     
-    public let location: SourceLocation?
-    
     public var body: [SemanticStatement]?
+    
+    public let location: SourceLocation?
     
     @usableFromInline
     internal var _container: _Container?
@@ -90,8 +90,8 @@ extension SemanticFunction: CustomReflectable {
                 "isExternal": isExternal,
                 "parameters": parameters,
                 "returnType": returnType,
-                "location": location as Any,
-                "body": body as Any
+                "body": body as Any,
+                "location": location as Any
             ],
             displayStyle: .class
         )

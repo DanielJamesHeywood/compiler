@@ -24,14 +24,12 @@ public final class SemanticConstant {
         accessLevel: AccessLevel,
         isExternal: Bool,
         type: SemanticType,
-        initialValue: SemanticExpression?,
         at location: SourceLocation?
     ) {
         self.name = name
         self.accessLevel = accessLevel
         self.isExternal = isExternal
         self.type = type
-        self.initialValue = initialValue
         self.location = location
     }
     

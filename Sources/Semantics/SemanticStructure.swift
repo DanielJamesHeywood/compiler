@@ -9,7 +9,7 @@ public final class SemanticStructure {
     
     public let isExternal: Bool
     
-    public let conformances: [SemanticType]
+    public var conformances = [] as [SemanticType]
     
     public let location: SourceLocation?
     
@@ -36,13 +36,11 @@ public final class SemanticStructure {
         _ name: Identifier,
         accessLevel: AccessLevel,
         isExternal: Bool,
-        conformances: [SemanticType],
         at location: SourceLocation?
     ) {
         self.name = name
         self.accessLevel = accessLevel
         self.isExternal = isExternal
-        self.conformances = conformances
         self.location = location
     }
     

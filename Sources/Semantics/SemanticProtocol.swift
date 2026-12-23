@@ -7,7 +7,7 @@ public final class SemanticProtocol {
     
     public let accessLevel: AccessLevel
     
-    public let conformances: [SemanticType]
+    public var conformances = [] as [SemanticType]
     
     public let location: SourceLocation?
     
@@ -27,12 +27,10 @@ public final class SemanticProtocol {
     public init(
         _ name: Identifier,
         accessLevel: AccessLevel,
-        conformances: [SemanticType],
         at location: SourceLocation?
     ) {
         self.name = name
         self.accessLevel = accessLevel
-        self.conformances = conformances
         self.location = location
     }
     

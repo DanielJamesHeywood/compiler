@@ -7,9 +7,9 @@ public final class SemanticInitializer {
     
     public let parameters: [SemanticParameter]
     
-    public let location: SourceLocation?
-    
     public var body: [SemanticStatement]?
+    
+    public let location: SourceLocation?
     
     @usableFromInline
     internal var _container: _Container?
@@ -70,8 +70,8 @@ extension SemanticInitializer: CustomReflectable {
             children: [
                 "accessLevel": accessLevel,
                 "parameters": parameters,
-                "location": location as Any,
-                "body": body as Any
+                "body": body as Any,
+                "location": location as Any
             ],
             displayStyle: .class
         )
