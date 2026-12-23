@@ -1,4 +1,5 @@
 import Tokens
+import Syntax
 
 public enum SemanticProperty: Hashable {
     case constant(SemanticConstant)
@@ -14,6 +15,16 @@ extension SemanticProperty {
             constant.name
         case let .variable(variable):
             variable.name
+        }
+    }
+    
+    @inlinable
+    public var accessLevel: AccessLevel {
+        switch self {
+        case let .constant(constant):
+            constant.accessLevel
+        case let .variable(variable):
+            variable.accessLevel
         }
     }
     
@@ -34,6 +45,16 @@ extension SemanticProperty {
             constant.initialValue
         case let .variable(variable):
             variable.initialValue
+        }
+    }
+    
+    @inlinable
+    public var location: SourceLocation? {
+        switch self {
+        case let .constant(constant):
+            constant.location
+        case let .variable(variable):
+            variable.location
         }
     }
     
