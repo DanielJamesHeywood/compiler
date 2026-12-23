@@ -256,7 +256,6 @@ internal final class _LLVMFunctionGenerator {
             }
             return llvmValue
         case let .call(toInitializerFrom: set, passing: arguments):
-            precondition(set.count == 1, "Expected exactly 1 initializer, but got \(set.count)")
             let parameterValues = set[0].parameterValues(passing: arguments)
             precondition(
                 parameterValues.elementsEqual(
@@ -338,7 +337,6 @@ internal final class _LLVMFunctionGenerator {
             }
             return .structure(structure)
         case let .call(toInitializerFrom: set, _):
-            precondition(set.count == 1, "Expected exactly 1 initializer, but got \(set.count)")
             guard let structure = set[0].containingStructure else {
                 preconditionFailure("The initializer is not a member of a structure")
             }
