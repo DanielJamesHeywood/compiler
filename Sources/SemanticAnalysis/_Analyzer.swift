@@ -43,6 +43,9 @@ internal final class _Analyzer {
         for moduleAnalyzer in _moduleAnalyzers {
             try moduleAnalyzer.makeSubAnalyzers()
         }
+        for moduleAnalyzer in _moduleAnalyzers {
+            try moduleAnalyzer.defineSemanticDeclarations()
+        }
     }
     
     @inlinable
