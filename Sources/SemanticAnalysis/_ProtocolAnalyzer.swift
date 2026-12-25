@@ -99,6 +99,12 @@ internal final class _ProtocolAnalyzer {
         _semanticProtocol.unsafelyUnwrapped.functions = _functionAnalyzers.map { functionAnalyzer in
             functionAnalyzer.semanticFunction.unsafelyUnwrapped
         }
+        for initializerAnalyzer in _initializerAnalyzers {
+            try initializerAnalyzer.defineSemanticInitializer()
+        }
+        for functionAnalyzer in _functionAnalyzers {
+            try functionAnalyzer.defineSemanticFunction()
+        }
     }
     
     @inlinable
