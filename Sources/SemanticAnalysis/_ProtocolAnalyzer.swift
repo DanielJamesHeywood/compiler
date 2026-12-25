@@ -78,6 +78,9 @@ internal final class _ProtocolAnalyzer {
     
     @inlinable
     internal func defineSemanticProtocol() throws(SemanticAnalysisError) {
+        guard case let .protocol(name, _, _) = _syntacticProtocol.kind else {
+            preconditionFailure("The declaration is not a protocol")
+        }
         if _semanticProtocol == nil {
             declareSemanticProtocol()
         }
