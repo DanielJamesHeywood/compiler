@@ -75,6 +75,9 @@ internal final class _InitializerAnalyzer {
         if _semanticInitializer == nil {
             try declareSemanticInitializer()
         }
+        if let body {
+            precondition(_semanticInitializer.unsafelyUnwrapped.body == nil, "The initializer is already defined")
+        }
     }
     
     @inlinable

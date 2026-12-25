@@ -91,6 +91,9 @@ internal final class _FunctionAnalyzer {
         if _semanticFunction == nil {
             try declareSemanticFunction()
         }
+        if let body {
+            precondition(_semanticFunction.unsafelyUnwrapped.body == nil, "The function \"\(name)\" is already defined")
+        }
     }
     
     @inlinable
