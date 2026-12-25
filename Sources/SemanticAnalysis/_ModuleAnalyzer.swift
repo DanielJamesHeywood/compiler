@@ -148,10 +148,12 @@ internal final class _ModuleAnalyzer {
     
     @inlinable
     internal func defineSemanticDeclarations() throws(SemanticAnalysisError) {
-        for protocolAnalyzer in _protocolAnalyzersForNames.values {
+        for protocolAnalyzer in _protocolAnalyzersForNames.values
+            where !protocolAnalyzer._hasStartedDefiningProtocol {
             try protocolAnalyzer.defineSemanticProtocol()
         }
-        for structureAnalyzer in _structureAnalyzersForNames.values {
+        for structureAnalyzer in _structureAnalyzersForNames.values
+            where !structureAnalyzer._hasStartedDefiningStructure {
             try structureAnalyzer.defineSemanticStructure()
         }
         for constantAnalyzer in _constantAnalyzersForNames.values {
