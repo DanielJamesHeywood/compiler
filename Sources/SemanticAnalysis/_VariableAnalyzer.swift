@@ -68,8 +68,17 @@ internal final class _VariableAnalyzer {
     
     @inlinable
     internal func defineSemanticVariable() throws(SemanticAnalysisError) {
+        guard case let .variable(name, _, _, initialValue) = _syntacticVariable.kind else {
+            preconditionFailure("The declaration is not a variable")
+        }
         if _semanticVariable == nil {
             try declareSemanticVariable()
+        }
+        if let initialValue {
+            precondition(
+                _semanticVariable.unsafelyUnwrapped.initialValue == nil,
+                "The variable \"\(name)\" is already defined"
+            )
         }
     }
     
