@@ -69,6 +69,9 @@ internal final class _InitializerAnalyzer {
     
     @inlinable
     internal func defineSemanticInitializer() throws(SemanticAnalysisError) {
+        guard case let .initializer(parameters, body) = _syntacticInitializer.kind else {
+            preconditionFailure("The declaration is not an initializer")
+        }
         if _semanticInitializer == nil {
             try declareSemanticInitializer()
         }
