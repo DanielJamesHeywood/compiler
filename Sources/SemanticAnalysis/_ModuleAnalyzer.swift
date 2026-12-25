@@ -147,6 +147,25 @@ internal final class _ModuleAnalyzer {
     }
     
     @inlinable
+    internal func defineSemanticDeclarations() throws(SemanticAnalysisError) {
+        for protocolAnalyzer in _protocolAnalyzersForNames.values {
+            try protocolAnalyzer.defineSemanticProtocol()
+        }
+        for structureAnalyzer in _structureAnalyzersForNames.values {
+            try structureAnalyzer.defineSemanticStructure()
+        }
+        for constantAnalyzer in _constantAnalyzersForNames.values {
+            try constantAnalyzer.defineSemanticConstant()
+        }
+        for variableAnalyzer in _variableAnalyzersForNames.values {
+            try variableAnalyzer.defineSemanticVariable()
+        }
+        for functionAnalyzer in _functionAnalyzers {
+            try functionAnalyzer.defineSemanticFunction()
+        }
+    }
+    
+    @inlinable
     internal var semanticProtocols: [SemanticProtocol] {
         _protocolAnalyzersForNames.values.compactMap(\.semanticProtocol)
     }
