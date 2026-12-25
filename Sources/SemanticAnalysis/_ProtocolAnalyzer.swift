@@ -81,6 +81,7 @@ internal final class _ProtocolAnalyzer {
         guard case let .protocol(name, _, _) = _syntacticProtocol.kind else {
             preconditionFailure("The declaration is not a protocol")
         }
+        precondition(!_hasStartedDefiningProtocol, "The protocol \"\(name)\" is already defined")
         if _semanticProtocol == nil {
             declareSemanticProtocol()
         }
